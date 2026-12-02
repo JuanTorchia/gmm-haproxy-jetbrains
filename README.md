@@ -18,12 +18,27 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ## Features
 
-- **Syntax highlighting** for sections, directives, ACLs, addresses, ports and timeouts.
-- **Version-aware validation** for HAProxy 2.4 to 3.4: unknown directives, directives in the wrong section,
-  out-of-range ports, unitless timeouts, deprecated options and `use_backend` targets that do not exist.
+- **Version-aware validation** for HAProxy 2.4 to 3.4: unknown or removed directives, directives in the wrong
+  section, missing arguments, out-of-range ports, unitless timeouts, deprecated options and `use_backend`
+  targets that do not exist.
+- **Routing lint**: the config is valid, but it does not route the way it reads.
+  - Rules written after ones HAProxy evaluates later (for example `http-request` below `use_backend`).
+  - `use_backend` rules that can never match after an unconditional `use_backend`, and the `default_backend`
+    it leaves unused.
+  - ACLs defined but never used in a condition (shown faded).
+  - Frontends, backends and listens without `timeout client`, `connect` or `server`, counting their defaults.
+  - `acl -f` and `map()` files that are not next to the config or in the project.
+- **Quick fix** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) that replaces deprecated `option httpclose` and
+  `option forceclose` with `option http-server-close`.
 - **Completion** for directives and `option` variants, filtered by section.
-- **Hover documentation** with signature, valid sections and the HAProxy version that introduced the directive.
-- **Go to definition** and **rename** for backends.
+- **Hover documentation** (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) with signature, valid sections and the HAProxy version
+  that introduced the directive.
+- **Navigation** for backends: go to definition, find usages, highlight usages and rename.
+- **Structure view, breadcrumbs and folding** by section.
+- **HAProxy Enterprise** `dynamic-update` sections and their `update` directive.
+- **Syntax highlighting** for sections, directives, ACLs, addresses, ports and timeouts.
+
+![Routing lint](screenshots/05-routing-lint.png)
 
 ![Validation](screenshots/01-validation.png)
 
@@ -31,13 +46,39 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ![Completion](screenshots/03-completion.png)
 
+`demo/routing/haproxy.cfg` reproduces the routing lint screenshot in `./gradlew runIde`.
+
+Formatting is not wired up yet: *Reformat Code* uses the IDE's own plain-text formatter, not the language
+server's.
+
 ## Requirements
 
 - A JetBrains IDE based on 2026.1 or later that includes the platform LSP support
   (verified on IntelliJ IDEA 2026.1 and 2026.2, and PyCharm 2026.1).
-- **Node.js** (current LTS) to run the language server. The plugin uses `node` from `PATH`, or the executable
-  set in the settings. Without Node.js, syntax highlighting still works and the IDE shows a warning with a
-  shortcut to the settings.
+- **Node.js** (current LTS) to run the language server. Everything except syntax highlighting comes from
+  that server.
+
+### Node.js
+
+The plugin runs `node` from `PATH`, or the executable set in *Settings | Languages & Frameworks | HAProxy*.
+Node.js is not bundled.
+
+Without Node.js, HAProxy files still get syntax highlighting, but no validation, lint, completion, hover or
+navigation. The first HAProxy file you open shows the warning *HAProxy language server unavailable* with a
+*Configure Node.js…* link to the settings page. The same warning appears when the configured path does not
+exist or is not executable.
+
+To install it:
+
+- **Windows / macOS**: the LTS installer from [nodejs.org](https://nodejs.org/), or
+  `winget install OpenJS.NodeJS.LTS` / `brew install node`.
+- **Linux**: your distribution's `nodejs` package, or a version manager such as
+  [nvm](https://github.com/nvm-sh/nvm) (`nvm install --lts`).
+
+Check it with `node --version`. If the IDE was started before Node.js was installed, or Node.js is only on
+the `PATH` of your shell (common with nvm, or when the IDE is launched from the dock), set the full path in the
+settings instead, for example `/home/me/.nvm/versions/node/v24.12.0/bin/node` or
+`C:\Program Files\nodejs\node.exe`. Saving the settings restarts the language server.
 
 ## Settings
 
