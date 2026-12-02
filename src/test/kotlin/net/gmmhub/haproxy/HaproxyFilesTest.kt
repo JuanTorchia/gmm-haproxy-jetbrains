@@ -68,4 +68,16 @@ class HaproxyFilesTest : BasePlatformTestCase() {
             assertEquals(TEXTMATE_FILE_TYPE, overridden?.name)
         }
     }
+
+    fun `test highlights every detected file with the HAProxy grammar`() {
+        for (file in listOf(
+            localFile("haproxy-edge.cfg", "# empty\n"),
+            localFile("haproxy/edge.conf", "# empty\n"),
+            localFile("lb/edge.cfg", "global\n"),
+        )) {
+            assertEquals("haproxy.cfg", HaproxySyntaxHighlighterFactory.grammarFile(file)?.name)
+        }
+        val other = localFile("setup.cfg", "[metadata]\n")
+        assertSame(other, HaproxySyntaxHighlighterFactory.grammarFile(other))
+    }
 }

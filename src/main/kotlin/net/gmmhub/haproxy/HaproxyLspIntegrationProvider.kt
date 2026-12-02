@@ -13,7 +13,13 @@ import com.intellij.openapi.util.Key
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.lsp.api.LspIntegrationProvider
 import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor
+import com.intellij.platform.lsp.api.customization.LspCustomization
+import com.intellij.platform.lsp.api.customization.LspDiagnosticsCustomizer
+import com.intellij.platform.lsp.api.customization.LspDiagnosticsSupport
+import com.intellij.platform.lsp.api.customization.LspFormattingCustomizer
+import com.intellij.platform.lsp.api.customization.LspFormattingSupport
 import org.eclipse.lsp4j.ConfigurationItem
+import org.eclipse.lsp4j.Diagnostic
 import java.io.File
 import java.nio.file.Path
 
@@ -87,4 +93,33 @@ private class HaproxyLspClientDescriptor(
 
     override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? =
         if (item.section == "haproxy") HaproxySettings.getInstance().asLspConfiguration() else null
+
+    override val lspCustomization: LspCustomization = object : LspCustomization() {
+        // The default only formats through the server when it registers formatting dynamically and the IDE
+        // has no formatter; this server declares it statically and TextMate files have the plain-text one.
+        // The platform checks the server's formatting capability before asking.
+        override val formattingCustomizer: LspFormattingCustomizer = object : LspFormattingSupport() {
+            override fun shouldFormatThisFileExclusivelyByServer(
+                file: VirtualFile,
+                ideCanFormatThisFileItself: Boolean,
+                serverExplicitlyWantsToFormatThisFile: Boolean,
+            ): Boolean = true
+        }
+
+        override val diagnosticsCustomizer: LspDiagnosticsCustomizer = object : LspDiagnosticsSupport() {
+            override fun getMessage(diagnostic: Diagnostic): String = HaproxyMessages.forJetBrains(super.getMessage(diagnostic))
+
+            override fun getTooltip(diagnostic: Diagnostic): String = HaproxyMessages.forJetBrains(super.getTooltip(diagnostic))
+        }
+    }
+}
+
+/** Server messages name VS Code settings; point to the JetBrains settings page instead. */
+internal object HaproxyMessages {
+    private const val MISSING_FILES_SETTING = "disable this check with 'haproxy.validate.missingFiles'"
+
+    fun forJetBrains(message: String): String = message.replace(
+        MISSING_FILES_SETTING,
+        "turn off '${HaproxyConfigurable.MISSING_FILES_LABEL}' in Settings | Languages & Frameworks | HAProxy",
+    )
 }
