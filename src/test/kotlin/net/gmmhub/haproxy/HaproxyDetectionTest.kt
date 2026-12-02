@@ -36,6 +36,7 @@ class HaproxyDetectionTest {
             "global", "defaults", "frontend web", "backend app", "listen stats", "userlist admins",
             "peers mypeers", "resolvers dns", "mailers alerts", "ring logs", "log-forward syslog",
             "program agent", "http-errors errors", "cache static", "acme le",
+            "dynamic-update",
         ).forEach { header ->
             assertTrue(header, HaproxyDetection.looksLikeHaproxyConfig("# comment\n$header\n    option httplog\n"))
         }
