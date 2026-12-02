@@ -22,6 +22,8 @@
       <li>Completion for directives and <code>option</code> variants, filtered by section.</li>
       <li>Hover documentation with signature, valid sections and the version that introduced the directive.</li>
       <li>Go to definition, find usages, highlight usages and rename for backends.</li>
+      <li>Reformat Code with the language server's formatter: one indent level inside sections,
+          at most one blank line in a row.</li>
       <li>Structure view, breadcrumbs and folding by section.</li>
       <li>HAProxy Enterprise <code>dynamic-update</code> sections.</li>
       <li>Syntax highlighting for sections, directives, ACLs, addresses, ports and timeouts.</li>
@@ -45,6 +47,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.3.1</b>
+    <ul>
+      <li>Syntax highlighting for every file recognized as HAProxy, including <code>haproxy*.cfg</code>,
+          files inside a <code>haproxy/</code> directory and files detected by their section headers.</li>
+      <li>Reformat Code uses the language server's formatter in HAProxy files.</li>
+      <li>New setting to turn off the missing <code>acl -f</code> / <code>map()</code> file check; the
+          message now points to it instead of a VS Code setting.</li>
+    </ul>
     <b>0.3.0</b>
     <ul>
       <li>Bundles the HAProxy Config language server 0.8.0.</li>
@@ -89,6 +99,9 @@
         <fileType name="textmate" fileNames="haproxy.cfg;haproxy.conf" patterns="haproxy*.cfg"/>
         <fileTypeOverrider implementation="net.gmmhub.haproxy.HaproxyFileTypeOverrider"/>
         <textmate.bundleProvider implementation="net.gmmhub.haproxy.HaproxyTextMateBundleProvider"/>
+        <!-- TextMate ignores filenamePatterns; this applies the HAProxy grammar to every detected file. -->
+        <lang.syntaxHighlighterFactory language="textmate" order="first"
+                                       implementationClass="net.gmmhub.haproxy.HaproxySyntaxHighlighterFactory"/>
         <applicationConfigurable parentId="language"
                                  instance="net.gmmhub.haproxy.HaproxyConfigurable"
                                  id="net.gmmhub.haproxy.settings"

@@ -15,6 +15,7 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
     class SettingsState : BaseState() {
         var version by string(DEFAULT_VERSION)
         var nodePath by string()
+        var reportMissingFiles by property(true)
     }
 
     /** HAProxy version to validate against; unknown stored values fall back to the default. */
@@ -31,9 +32,16 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
             state.nodePath = value.trim().ifEmpty { null }
         }
 
+    /** Report `acl -f` and `map()` files that are not next to the config or in the project. */
+    var reportMissingFiles: Boolean
+        get() = state.reportMissingFiles
+        set(value) {
+            state.reportMissingFiles = value
+        }
+
     fun asLspConfiguration(): Map<String, Any> = mapOf(
         "version" to version,
-        "validate" to mapOf("enable" to true),
+        "validate" to mapOf("enable" to true, "missingFiles" to reportMissingFiles),
         "completion" to mapOf("enable" to true),
     )
 

@@ -2,6 +2,7 @@ package net.gmmhub.haproxy
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HaproxySettingsTest {
@@ -10,6 +11,7 @@ class HaproxySettingsTest {
         val settings = HaproxySettings()
         assertEquals("3.2", settings.version)
         assertEquals("", settings.nodePath)
+        assertTrue(settings.reportMissingFiles)
     }
 
     @Test
@@ -50,10 +52,11 @@ class HaproxySettingsTest {
     fun `exposes the haproxy section to the language server`() {
         val settings = HaproxySettings()
         settings.version = "2.8"
+        settings.reportMissingFiles = false
         assertEquals(
             mapOf(
                 "version" to "2.8",
-                "validate" to mapOf("enable" to true),
+                "validate" to mapOf("enable" to true, "missingFiles" to false),
                 "completion" to mapOf("enable" to true),
             ),
             settings.asLspConfiguration(),

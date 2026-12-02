@@ -34,6 +34,8 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **Hover documentation** (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) with signature, valid sections and the HAProxy version
   that introduced the directive.
 - **Navigation** for backends: go to definition, find usages, highlight usages and rename.
+- **Reformat Code** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>) with the language server's formatter: one
+  indent level (from the IDE's indent setting) inside sections, at most one blank line in a row.
 - **Structure view, breadcrumbs and folding** by section.
 - **HAProxy Enterprise** `dynamic-update` sections and their `update` directive.
 - **Syntax highlighting** for sections, directives, ACLs, addresses, ports and timeouts.
@@ -47,9 +49,6 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 ![Completion](screenshots/03-completion.png)
 
 `demo/routing/haproxy.cfg` reproduces the routing lint screenshot in `./gradlew runIde`.
-
-Formatting is not wired up yet: *Reformat Code* uses the IDE's own plain-text formatter, not the language
-server's.
 
 ## Requirements
 
@@ -88,6 +87,7 @@ settings instead, for example `/home/me/.nvm/versions/node/v24.12.0/bin/node` or
 |---|---|---|
 | HAProxy version | 3.2 | Version used to decide which directives exist or are deprecated. |
 | Node.js executable | empty | Path to `node`. Empty means `node` from `PATH`. |
+| Report missing acl -f and map files | on | Turn off when those files only exist on the load balancer. |
 
 Changes restart the language server in every open project.
 
@@ -107,8 +107,8 @@ Other `.cfg` and `.conf` files are checked for HAProxy section headers (`global`
 local files that the IDE treats as plain text, INI, Properties or TextMate, so files that another plugin
 claims are left alone.
 
-Files detected by their headers get validation, completion, hover and navigation. Their syntax colors come
-from the generic `.cfg`/`.conf` grammar, because the IDE picks TextMate grammars by file name.
+Every file recognized as HAProxy, by name or by its headers, gets the same syntax highlighting, validation,
+completion, hover, navigation and formatting.
 
 ## Install
 

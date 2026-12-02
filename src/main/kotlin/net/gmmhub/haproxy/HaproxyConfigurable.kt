@@ -7,6 +7,7 @@ import com.intellij.openapi.ui.DialogPanel
 import com.intellij.platform.lsp.api.LspClientManager
 import com.intellij.ui.dsl.builder.AlignX
 import com.intellij.ui.dsl.builder.bindItem
+import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.bindText
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
@@ -33,6 +34,11 @@ class HaproxyConfigurable : BoundConfigurable("HAProxy") {
                 .align(AlignX.FILL)
                 .comment("Leave empty to use <code>node</code> from PATH. Node.js runs the language server.")
         }
+        row {
+            checkBox(MISSING_FILES_LABEL)
+                .bindSelected(settings::reportMissingFiles)
+                .comment("Turn off when those files only exist on the load balancer.")
+        }
     }
 
     override fun apply() {
@@ -41,5 +47,9 @@ class HaproxyConfigurable : BoundConfigurable("HAProxy") {
         ProjectManager.getInstance().openProjects.forEach {
             LspClientManager.getInstance(it).stopAndRestartClientsIfNeeded(HaproxyLspIntegrationProvider::class.java)
         }
+    }
+
+    companion object {
+        const val MISSING_FILES_LABEL = "Report missing acl -f and map files"
     }
 }
