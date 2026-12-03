@@ -58,6 +58,7 @@ class HaproxySettingsTest {
                 "version" to "2.8",
                 "validate" to mapOf("enable" to true, "missingFiles" to false),
                 "completion" to mapOf("enable" to true),
+                "certView" to mapOf("codeLens" to false),
             ),
             settings.asLspConfiguration(),
         )
