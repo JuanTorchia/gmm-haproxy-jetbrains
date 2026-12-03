@@ -43,6 +43,8 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
         "version" to version,
         "validate" to mapOf("enable" to true, "missingFiles" to reportMissingFiles),
         "completion" to mapOf("enable" to true),
+        // The "Open in CertView" CodeLens runs a VS Code command; there is no JetBrains handler for it.
+        "certView" to mapOf("codeLens" to false),
     )
 
     companion object {

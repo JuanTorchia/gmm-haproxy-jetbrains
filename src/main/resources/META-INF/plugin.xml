@@ -47,6 +47,21 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.4.0</b>
+    <ul>
+      <li>Bundles the HAProxy Config language server 0.9.0.</li>
+      <li>TLS lint against the Mozilla Server Side TLS intermediate profile (guideline 6.0): TLSv1.0/1.1, weak
+          ciphers and DH parameters (warning); ciphers outside the profile, missing or short HSTS, missing
+          <code>prefer-client-ciphers</code> and session tickets without <code>no-tls-tickets</code>
+          (information), with quick fixes.</li>
+      <li>Certificates behind <code>crt</code>, <code>crt-list</code> and <code>ca-file</code>: hover with subject,
+          SANs, issuer, expiry and whether the private key matches (never the key itself), Go to Declaration to
+          the file, and diagnostics for expired or expiring certificates, mismatched or encrypted keys,
+          <code>crt-list</code> SNI filters outside the SANs, and chains out of order or without the
+          intermediate. Only files inside the project are read.</li>
+      <li><code># gmm-lint-disable-line [rule-ids]</code> and <code># gmm-lint-disable-next-line [rule-ids]</code>
+          comments silence diagnostics on one line.</li>
+    </ul>
     <b>0.3.1</b>
     <ul>
       <li>Syntax highlighting for every file recognized as HAProxy, including <code>haproxy*.cfg</code>,
