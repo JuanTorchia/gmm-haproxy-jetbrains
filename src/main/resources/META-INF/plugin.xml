@@ -18,8 +18,14 @@
       <li>Routing lint: rules written after ones HAProxy evaluates later, <code>use_backend</code> rules that
           can never match, unused ACLs, proxies without client/connect/server timeouts, and
           <code>acl -f</code> / <code>map()</code> files that cannot be found.</li>
-      <li>Quick fix that replaces deprecated <code>option httpclose</code> / <code>option forceclose</code>.</li>
-      <li>Completion for directives and <code>option</code> variants, filtered by section.</li>
+      <li>TLS lint against the Mozilla Server Side TLS profiles (intermediate or modern): weak protocols, ciphers
+          and DH parameters, HSTS, cipher order and session tickets.</li>
+      <li>Certificates behind <code>crt</code>, <code>crt-list</code> and <code>ca-file</code>: hover with subject,
+          SANs, issuer and expiry, and diagnostics for expired certificates, mismatched keys and incomplete chains.</li>
+      <li>Quick fixes for deprecated <code>option httpclose</code> / <code>option forceclose</code> and TLS findings.</li>
+      <li>Completion for directives and <code>option</code> variants, filtered by section, and live templates for
+          <code>global</code>, <code>defaults</code>, <code>frontend</code>, <code>backend</code>, <code>listen</code>,
+          <code>acl</code>, <code>server</code> and more.</li>
       <li>Hover documentation with signature, valid sections and the version that introduced the directive.</li>
       <li>Go to definition, find usages, highlight usages and rename for backends.</li>
       <li>Reformat Code with the language server's formatter: one indent level inside sections,
@@ -27,6 +33,8 @@
       <li>Structure view, breadcrumbs and folding by section.</li>
       <li>HAProxy Enterprise <code>dynamic-update</code> sections.</li>
       <li>Syntax highlighting for sections, directives, ACLs, addresses, ports and timeouts.</li>
+      <li>HAProxy version per project, <i>Tools | HAProxy | Select HAProxy Version…</i> and
+          <i>Restart HAProxy Language Server</i>.</li>
     </ul>
     Files are recognized by name (<code>haproxy.cfg</code>, <code>haproxy.conf</code>, <code>haproxy*.cfg</code>,
     <code>.cfg</code>/<code>.conf</code> inside a <code>haproxy/</code> directory) and by HAProxy section headers
@@ -39,14 +47,30 @@
     <br/><br/>
     <b>Requirements:</b> <a href="https://nodejs.org/">Node.js</a> (current LTS) must be installed: it runs the
     language server. The plugin uses <code>node</code> from PATH, or the executable set in
-    <i>Settings | Languages &amp; Frameworks | HAProxy</i>, where you also choose the HAProxy version.
+    <i>Settings | Languages &amp; Frameworks | HAProxy</i>, where you also choose the HAProxy version and turn
+    validation, TLS lint and completion on or off.
     Without Node.js, only syntax highlighting works, and the IDE shows a warning with a link to that page.
     <br/><br/>
-    Guide: <a href="https://gmmhub.net/haproxy-config-check">gmmhub.net/haproxy-config-check</a> ·
+    Guide: <a href="https://gmmhub.net/haproxy-config-check?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=haproxy-jetbrains-guide">gmmhub.net/haproxy-config-check</a> ·
     Source and issues: <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">GitHub</a>
+    <br/><br/>
+    Need help with HAProxy in your team's workflow?
+    <a href="https://gmmhub.net/work-with-gmm?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=haproxy-jetbrains-work">See how to work with GMM</a>.
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.5.0</b>
+    <ul>
+      <li>Live templates ported from the VS Code snippets: <code>global</code>, <code>defaults</code>,
+          <code>frontend</code>, <code>frontend-ssl</code>, <code>backend</code>, <code>backend-ssl</code>,
+          <code>listen</code>, <code>acl</code>, <code>use_backend</code>, <code>server</code> and
+          <code>httpchk</code>.</li>
+      <li>HAProxy version per project, stored in <code>.idea/haproxy.xml</code>; the application-wide version
+          stays the default.</li>
+      <li><i>Tools | HAProxy</i>: <i>Select HAProxy Version…</i> and <i>Restart HAProxy Language Server</i>.</li>
+      <li>Settings to turn validation, TLS lint and completion on or off, and to choose the Mozilla TLS profile
+          (intermediate or modern).</li>
+    </ul>
     <b>0.4.0</b>
     <ul>
       <li>Bundles the HAProxy Config language server 0.9.0.</li>
@@ -117,10 +141,24 @@
         <!-- TextMate ignores filenamePatterns; this applies the HAProxy grammar to every detected file. -->
         <lang.syntaxHighlighterFactory language="textmate" order="first"
                                        implementationClass="net.gmmhub.haproxy.HaproxySyntaxHighlighterFactory"/>
-        <applicationConfigurable parentId="language"
-                                 instance="net.gmmhub.haproxy.HaproxyConfigurable"
-                                 id="net.gmmhub.haproxy.settings"
-                                 displayName="HAProxy"/>
+        <projectConfigurable parentId="language"
+                             instance="net.gmmhub.haproxy.HaproxyConfigurable"
+                             id="net.gmmhub.haproxy.settings"
+                             displayName="HAProxy"/>
+        <defaultLiveTemplates file="/liveTemplates/HAProxy.xml"/>
+        <liveTemplateContext contextId="HAPROXY" implementation="net.gmmhub.haproxy.HaproxyTemplateContextType"/>
         <notificationGroup id="HAProxy Language Support" displayType="BALLOON"/>
     </extensions>
+
+    <actions>
+        <group id="net.gmmhub.haproxy.Tools" text="HAProxy" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="net.gmmhub.haproxy.SelectVersion" class="net.gmmhub.haproxy.HaproxySelectVersionAction"
+                    text="Select HAProxy Version…"
+                    description="Choose the HAProxy version this project is validated against"/>
+            <action id="net.gmmhub.haproxy.RestartServer" class="net.gmmhub.haproxy.HaproxyRestartServerAction"
+                    text="Restart HAProxy Language Server"
+                    description="Stop the HAProxy language server and start it again"/>
+        </group>
+    </actions>
 </idea-plugin>

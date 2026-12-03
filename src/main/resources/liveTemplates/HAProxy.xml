@@ -1,0 +1,118 @@
+<templateSet group="HAProxy">
+  <template name="global" value="global&#10;    daemon&#10;    log $LOG_TARGET$ local0&#10;    log $NOTICE_LOG_TARGET$ local1 notice&#10;    maxconn $MAXCONN$&#10;    nbthread $NBTHREAD$&#10;    stats socket $STATS_SOCKET$ mode 660 level admin expose-fd listeners&#10;    stats timeout $STATS_TIMEOUT$&#10;$END$" description="HAProxy global section with common settings" toReformat="false" toShortenFQNames="false">
+    <variable name="LOG_TARGET" expression="" defaultValue='"/dev/log"' alwaysStopAt="true"/>
+    <variable name="NOTICE_LOG_TARGET" expression="" defaultValue='"/dev/log"' alwaysStopAt="true"/>
+    <variable name="MAXCONN" expression="" defaultValue='"50000"' alwaysStopAt="true"/>
+    <variable name="NBTHREAD" expression="" defaultValue='"4"' alwaysStopAt="true"/>
+    <variable name="STATS_SOCKET" expression="" defaultValue='"/run/haproxy/admin.sock"' alwaysStopAt="true"/>
+    <variable name="STATS_TIMEOUT" expression="" defaultValue='"30s"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="defaults" value="defaults&#10;    mode $MODE$&#10;    log global&#10;    option httplog&#10;    option dontlognull&#10;    option http-server-close&#10;    option forwardfor except 127.0.0.0/8&#10;    option redispatch&#10;    retries $RETRIES$&#10;    timeout http-request $TIMEOUT_HTTP_REQUEST$&#10;    timeout queue $TIMEOUT_QUEUE$&#10;    timeout connect $TIMEOUT_CONNECT$&#10;    timeout client $TIMEOUT_CLIENT$&#10;    timeout server $TIMEOUT_SERVER$&#10;    timeout http-keep-alive $TIMEOUT_KEEP_ALIVE$&#10;    timeout check $TIMEOUT_CHECK$&#10;    maxconn $MAXCONN$&#10;$END$" description="HAProxy defaults section with sensible values" toReformat="false" toShortenFQNames="false">
+    <variable name="MODE" expression='enum("http","tcp")' defaultValue='"http"' alwaysStopAt="true"/>
+    <variable name="RETRIES" expression="" defaultValue='"3"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_HTTP_REQUEST" expression="" defaultValue='"10s"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_QUEUE" expression="" defaultValue='"1m"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_CONNECT" expression="" defaultValue='"10s"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_CLIENT" expression="" defaultValue='"1m"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_SERVER" expression="" defaultValue='"1m"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_KEEP_ALIVE" expression="" defaultValue='"10s"' alwaysStopAt="true"/>
+    <variable name="TIMEOUT_CHECK" expression="" defaultValue='"10s"' alwaysStopAt="true"/>
+    <variable name="MAXCONN" expression="" defaultValue='"3000"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="frontend" value="frontend $NAME$&#10;    bind *:$PORT$&#10;    mode http&#10;    option httplog&#10;    default_backend $BACKEND$&#10;$END$" description="HTTP frontend" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"http-in"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"80"' alwaysStopAt="true"/>
+    <variable name="BACKEND" expression="" defaultValue='"backend-name"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="frontend-ssl" value="frontend $NAME$&#10;    bind *:$PORT$ ssl crt $CERTIFICATE$&#10;    mode http&#10;    option httplog&#10;    http-request redirect scheme https unless { ssl_fc }&#10;    default_backend $BACKEND$&#10;$END$" description="HTTPS frontend with SSL termination" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"https-in"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"443"' alwaysStopAt="true"/>
+    <variable name="CERTIFICATE" expression="" defaultValue='"/etc/ssl/certs/haproxy.pem"' alwaysStopAt="true"/>
+    <variable name="BACKEND" expression="" defaultValue='"backend-name"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="backend" value="backend $NAME$&#10;    mode http&#10;    balance $BALANCE$&#10;    option httpchk $CHECK_METHOD$ $CHECK_PATH$ HTTP/1.1\r\nHost:\ $CHECK_HOST$&#10;    http-check expect status $CHECK_STATUS$&#10;    default-server inter $INTER$ rise $RISE$ fall $FALL$&#10;    server $SERVER$ $ADDRESS$:$PORT$ check&#10;$END$" description="HTTP backend with production-ready health check" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"backend-name"' alwaysStopAt="true"/>
+    <variable name="BALANCE" expression='enum("roundrobin","leastconn","source","random")' defaultValue='"roundrobin"' alwaysStopAt="true"/>
+    <variable name="CHECK_METHOD" expression='enum("GET","HEAD")' defaultValue='"GET"' alwaysStopAt="true"/>
+    <variable name="CHECK_PATH" expression="" defaultValue='"/health"' alwaysStopAt="true"/>
+    <variable name="CHECK_HOST" expression="" defaultValue='"localhost"' alwaysStopAt="true"/>
+    <variable name="CHECK_STATUS" expression="" defaultValue='"200"' alwaysStopAt="true"/>
+    <variable name="INTER" expression="" defaultValue='"3s"' alwaysStopAt="true"/>
+    <variable name="RISE" expression="" defaultValue='"2"' alwaysStopAt="true"/>
+    <variable name="FALL" expression="" defaultValue='"3"' alwaysStopAt="true"/>
+    <variable name="SERVER" expression="" defaultValue='"web1"' alwaysStopAt="true"/>
+    <variable name="ADDRESS" expression="" defaultValue='"10.0.0.1"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"8080"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="backend-ssl" value="backend $NAME$&#10;    mode http&#10;    balance $BALANCE$&#10;    option ssl-hello-chk&#10;    server $SERVER$ $ADDRESS$:$PORT$ ssl verify none check inter $INTER$&#10;$END$" description="HTTPS backend with SSL pass-through" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"backend-ssl"' alwaysStopAt="true"/>
+    <variable name="BALANCE" expression='enum("roundrobin","leastconn","source")' defaultValue='"roundrobin"' alwaysStopAt="true"/>
+    <variable name="SERVER" expression="" defaultValue='"web1"' alwaysStopAt="true"/>
+    <variable name="ADDRESS" expression="" defaultValue='"10.0.0.1"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"443"' alwaysStopAt="true"/>
+    <variable name="INTER" expression="" defaultValue='"2s"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="listen" value="listen $NAME$&#10;    bind *:$PORT$&#10;    mode http&#10;    stats enable&#10;    stats uri $STATS_URI$&#10;    stats refresh $STATS_REFRESH$&#10;    stats auth $USER$:$PASSWORD$&#10;$END$" description="HAProxy listen block (combined frontend+backend)" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"stats"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"8404"' alwaysStopAt="true"/>
+    <variable name="STATS_URI" expression="" defaultValue='"/stats"' alwaysStopAt="true"/>
+    <variable name="STATS_REFRESH" expression="" defaultValue='"10s"' alwaysStopAt="true"/>
+    <variable name="USER" expression="" defaultValue='"admin"' alwaysStopAt="true"/>
+    <variable name="PASSWORD" expression="" defaultValue='"password"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="acl" value="acl $NAME$ $CRITERION$ $VALUE$" description="Access Control List definition" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"acl_name"' alwaysStopAt="true"/>
+    <variable name="CRITERION" expression="" defaultValue='"hdr(host) -i"' alwaysStopAt="true"/>
+    <variable name="VALUE" expression="" defaultValue='"example.com"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="use_backend" value="use_backend $BACKEND$ if $ACL$" description="Route to backend if ACL matches" toReformat="false" toShortenFQNames="false">
+    <variable name="BACKEND" expression="" defaultValue='"backend-name"' alwaysStopAt="true"/>
+    <variable name="ACL" expression="" defaultValue='"acl_name"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="server" value="server $NAME$ $ADDRESS$:$PORT$ check inter $INTER$ rise $RISE$ fall $FALL$" description="Backend server with health check parameters" toReformat="false" toShortenFQNames="false">
+    <variable name="NAME" expression="" defaultValue='"web1"' alwaysStopAt="true"/>
+    <variable name="ADDRESS" expression="" defaultValue='"10.0.0.1"' alwaysStopAt="true"/>
+    <variable name="PORT" expression="" defaultValue='"8080"' alwaysStopAt="true"/>
+    <variable name="INTER" expression="" defaultValue='"3s"' alwaysStopAt="true"/>
+    <variable name="RISE" expression="" defaultValue='"2"' alwaysStopAt="true"/>
+    <variable name="FALL" expression="" defaultValue='"3"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+  <template name="httpchk" value="option httpchk $METHOD$ $PATH$ HTTP/$HTTP_VERSION$" description="HTTP health check option" toReformat="false" toShortenFQNames="false">
+    <variable name="METHOD" expression='enum("GET","HEAD","POST")' defaultValue='"GET"' alwaysStopAt="true"/>
+    <variable name="PATH" expression="" defaultValue='"/health"' alwaysStopAt="true"/>
+    <variable name="HTTP_VERSION" expression='enum("1.0","1.1")' defaultValue='"1.0"' alwaysStopAt="true"/>
+    <context>
+      <option name="HAPROXY" value="true"/>
+    </context>
+  </template>
+</templateSet>
