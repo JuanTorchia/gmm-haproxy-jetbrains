@@ -16,6 +16,10 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
         var version by string(DEFAULT_VERSION)
         var nodePath by string()
         var reportMissingFiles by property(true)
+        var validationEnabled by property(true)
+        var completionEnabled by property(true)
+        var tlsLintEnabled by property(true)
+        var tlsProfile by string(DEFAULT_TLS_PROFILE)
     }
 
     /** HAProxy version to validate against; unknown stored values fall back to the default. */
@@ -39,16 +43,50 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
             state.reportMissingFiles = value
         }
 
-    fun asLspConfiguration(): Map<String, Any> = mapOf(
+    var validationEnabled: Boolean
+        get() = state.validationEnabled
+        set(value) {
+            state.validationEnabled = value
+        }
+
+    var completionEnabled: Boolean
+        get() = state.completionEnabled
+        set(value) {
+            state.completionEnabled = value
+        }
+
+    /** Check TLS options against the Mozilla Server Side TLS profile in [tlsProfile]. */
+    var tlsLintEnabled: Boolean
+        get() = state.tlsLintEnabled
+        set(value) {
+            state.tlsLintEnabled = value
+        }
+
+    var tlsProfile: String
+        get() = state.tlsProfile?.takeIf { it in TLS_PROFILES } ?: DEFAULT_TLS_PROFILE
+        set(value) {
+            state.tlsProfile = value
+        }
+
+    /** [version] is the HAProxy version of the project the server runs for (see [HaproxyProjectSettings]). */
+    fun asLspConfiguration(version: String = this.version): Map<String, Any> = mapOf(
         "version" to version,
-        "validate" to mapOf("enable" to true, "missingFiles" to reportMissingFiles),
-        "completion" to mapOf("enable" to true),
+        "validate" to mapOf("enable" to validationEnabled, "missingFiles" to reportMissingFiles),
+        "completion" to mapOf("enable" to completionEnabled),
+        "tls" to mapOf("lint" to mapOf("enable" to tlsLintEnabled), "profile" to tlsProfile),
         // The "Open in CertView" CodeLens runs a VS Code command; there is no JetBrains handler for it.
         "certView" to mapOf("codeLens" to false),
     )
 
     companion object {
         const val DEFAULT_VERSION = "3.2"
+        const val DEFAULT_TLS_PROFILE = "intermediate"
+
+        /** Same profiles and descriptions as the VS Code `haproxy.tls.profile` setting. */
+        val TLS_PROFILES: Map<String, String> = linkedMapOf(
+            "intermediate" to "Mozilla intermediate (TLSv1.2 and TLSv1.3)",
+            "modern" to "Mozilla modern (TLSv1.3 only)",
+        )
 
         /** Same versions and labels as the VS Code `haproxy.version` setting. */
         val SUPPORTED_VERSIONS: Map<String, String> = linkedMapOf(

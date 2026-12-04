@@ -28,9 +28,16 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   - ACLs defined but never used in a condition (shown faded).
   - Frontends, backends and listens without `timeout client`, `connect` or `server`, counting their defaults.
   - `acl -f` and `map()` files that are not next to the config or in the project.
-- **Quick fix** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) that replaces deprecated `option httpclose` and
-  `option forceclose` with `option http-server-close`.
+- **TLS lint** against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) intermediate or modern
+  profile (guideline 6.0): weak protocols, ciphers and DH parameters, HSTS, cipher order and session tickets.
+- **Certificates** behind `crt`, `crt-list` and `ca-file`: hover with subject, SANs, issuer, expiry and whether
+  the key matches, and diagnostics for expired or expiring certificates, mismatched keys and incomplete chains.
+  Only files inside the project are read.
+- **Quick fixes** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) for deprecated `option httpclose` / `option forceclose` and
+  TLS findings.
 - **Completion** for directives and `option` variants, filtered by section.
+- **Live templates** (the VS Code snippets): `global`, `defaults`, `frontend`, `frontend-ssl`, `backend`,
+  `backend-ssl`, `listen`, `acl`, `use_backend`, `server`, `httpchk`. Type the name and press <kbd>Tab</kbd>.
 - **Hover documentation** (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) with signature, valid sections and the HAProxy version
   that introduced the directive.
 - **Navigation** for backends: go to definition, find usages, highlight usages and rename.
@@ -85,11 +92,20 @@ settings instead, for example `/home/me/.nvm/versions/node/v24.12.0/bin/node` or
 
 | Setting | Default | Description |
 |---|---|---|
+| This project: HAProxy version | same as all projects | Overrides the version for the current project. Stored in `.idea/haproxy.xml`. |
 | HAProxy version | 3.2 | Version used to decide which directives exist or are deprecated. |
 | Node.js executable | empty | Path to `node`. Empty means `node` from `PATH`. |
+| Validate HAProxy files | on | Errors, warnings and lint findings while editing. |
 | Report missing acl -f and map files | on | Turn off when those files only exist on the load balancer. |
+| Check TLS settings against the Mozilla profile | on, intermediate | TLS lint; `modern` allows only TLSv1.3. |
+| Complete directives and options | on | Completion from the language server (live templates stay available). |
 
 Changes restart the language server in every open project.
+
+*Tools | HAProxy* has two actions, also in *Find Action*:
+
+- **Select HAProxy Version…** sets the version for the current project and restarts the server.
+- **Restart HAProxy Language Server**, for example after installing Node.js.
 
 ![Settings](screenshots/04-settings.png)
 

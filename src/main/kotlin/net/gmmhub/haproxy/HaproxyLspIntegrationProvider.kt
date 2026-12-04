@@ -11,6 +11,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.util.Key
 import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.platform.lsp.api.LspClientManager
 import com.intellij.platform.lsp.api.LspIntegrationProvider
 import com.intellij.platform.lsp.api.ProjectWideLspClientDescriptor
 import com.intellij.platform.lsp.api.customization.LspCustomization
@@ -75,6 +76,12 @@ class HaproxyLspIntegrationProvider : LspIntegrationProvider, PluginAware {
         fun resetNodeWarnings() {
             ProjectManager.getInstance().openProjects.forEach { it.putUserData(NODE_WARNING_SHOWN, null) }
         }
+
+        /** Restarts the server so it reads the settings again; files still open start it if it was not running. */
+        fun restart(project: Project) {
+            project.putUserData(NODE_WARNING_SHOWN, null)
+            LspClientManager.getInstance(project).stopAndRestartClientsIfNeeded(HaproxyLspIntegrationProvider::class.java)
+        }
     }
 }
 
@@ -92,7 +99,11 @@ private class HaproxyLspClientDescriptor(
     override fun getLanguageId(file: VirtualFile): String = "haproxy"
 
     override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? =
-        if (item.section == "haproxy") HaproxySettings.getInstance().asLspConfiguration() else null
+        if (item.section == "haproxy") {
+            HaproxySettings.getInstance().asLspConfiguration(HaproxyProjectSettings.getInstance(project).effectiveVersion())
+        } else {
+            null
+        }
 
     override val lspCustomization: LspCustomization = object : LspCustomization() {
         // The default only formats through the server when it registers formatting dynamically and the IDE
