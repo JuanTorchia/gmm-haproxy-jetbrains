@@ -65,4 +65,28 @@ class HaproxyDetectionTest {
         val almost = "# filler\n".repeat(HaproxyDetection.LINE_LIMIT - 1)
         assertTrue(HaproxyDetection.looksLikeHaproxyConfig(almost + "global\n"))
     }
+
+    @Test
+    fun `detects only HAProxy owned Kubernetes YAML`() {
+        assertTrue(HaproxyDetection.looksLikeKubernetesIngress(
+            "ingress.yaml",
+            "kind: Ingress\nmetadata:\n  annotations:\n    haproxy.org/timeout-server: 5s\n",
+        ))
+        assertTrue(HaproxyDetection.looksLikeKubernetesIngress(
+            "values.yaml",
+            "ingress:\n  className: haproxy\n",
+        ))
+        assertTrue(HaproxyDetection.looksLikeKubernetesIngress(
+            "controller.yml",
+            "kind: ConfigMap\nmetadata:\n  name: haproxy-kubernetes-ingress\ndata:\n",
+        ))
+        assertFalse(HaproxyDetection.looksLikeKubernetesIngress(
+            "service.yaml",
+            "kind: Service\nmetadata:\n  name: ordinary\n",
+        ))
+        assertFalse(HaproxyDetection.looksLikeKubernetesIngress(
+            "notes.txt",
+            "kind: Ingress\nspec:\n  ingressClassName: haproxy\n",
+        ))
+    }
 }
