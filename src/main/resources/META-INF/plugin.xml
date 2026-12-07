@@ -33,6 +33,8 @@
       <li>Structure view, breadcrumbs and folding by section.</li>
       <li>HAProxy Enterprise <code>dynamic-update</code> sections.</li>
       <li>Syntax highlighting for sections, directives, ACLs, addresses, ports and timeouts.</li>
+      <li>HAProxy Kubernetes Ingress Controller completion, hover and diagnostics in scoped YAML and Helm
+          manifests, including HAProxy parser validation for backend/frontend configuration snippets.</li>
       <li>HAProxy version per project, <i>Tools | HAProxy | Select HAProxy Version…</i> and
           <i>Restart HAProxy Language Server</i>.</li>
     </ul>
@@ -59,6 +61,15 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.6.0</b>
+    <ul>
+      <li>HAProxy Kubernetes Ingress Controller support in YAML and Helm: controller 3.4 annotations and
+          ConfigMap keys, completion, hover, invalid/deprecated/unknown diagnostics, and HAProxy parser
+          validation inside backend/frontend configuration snippets.</li>
+      <li>Detection is limited to <code>haproxy.org/*</code>, the <code>haproxy</code> Ingress class and named
+          controller ConfigMaps; unrelated YAML keeps the IDE's normal language support.</li>
+      <li>Bundles the HAProxy Config language server 0.11.0.</li>
+    </ul>
     <b>0.5.0</b>
     <ul>
       <li>Live templates ported from the VS Code snippets: <code>global</code>, <code>defaults</code>,

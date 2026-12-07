@@ -36,7 +36,7 @@ class HaproxyLspIntegrationProvider : LspIntegrationProvider, PluginAware {
         file: VirtualFile,
         clientStarter: LspIntegrationProvider.LspClientStarter,
     ) {
-        if (!HaproxyFiles.isHaproxyConfig(file)) return
+        if (!HaproxyFiles.isSupportedDocument(file)) return
         when (val node = HaproxyNode.resolve(HaproxySettings.getInstance().nodePath)) {
             is NodeLookup.Found -> {
                 val serverScript = HaproxyPlugin.serverScript(plugin.pluginPath)
@@ -91,12 +91,13 @@ private class HaproxyLspClientDescriptor(
     private val serverScript: Path,
 ) : ProjectWideLspClientDescriptor(project, "HAProxy") {
 
-    override fun isSupportedFile(file: VirtualFile): Boolean = HaproxyFiles.isHaproxyConfig(file)
+    override fun isSupportedFile(file: VirtualFile): Boolean = HaproxyFiles.isSupportedDocument(file)
 
     override fun createCommandLine(): GeneralCommandLine =
         GeneralCommandLine(node.path, serverScript.toString(), "--stdio")
 
-    override fun getLanguageId(file: VirtualFile): String = "haproxy"
+    override fun getLanguageId(file: VirtualFile): String =
+        if (file.extension.equals("yaml", true) || file.extension.equals("yml", true)) "yaml" else "haproxy"
 
     override fun getWorkspaceConfiguration(item: ConfigurationItem): Any? =
         if (item.section == "haproxy") {
@@ -114,7 +115,7 @@ private class HaproxyLspClientDescriptor(
                 file: VirtualFile,
                 ideCanFormatThisFileItself: Boolean,
                 serverExplicitlyWantsToFormatThisFile: Boolean,
-            ): Boolean = true
+            ): Boolean = HaproxyFiles.isHaproxyConfig(file)
         }
 
         override val diagnosticsCustomizer: LspDiagnosticsCustomizer = object : LspDiagnosticsSupport() {

@@ -46,6 +46,9 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **Structure view, breadcrumbs and folding** by section.
 - **HAProxy Enterprise** `dynamic-update` sections and their `update` directive.
 - **Syntax highlighting** for sections, directives, ACLs, addresses, ports and timeouts.
+- **HAProxy Kubernetes Ingress Controller** intelligence in scoped YAML/Helm manifests: completion and hover
+  for `haproxy.org/*` annotations and controller ConfigMap keys, value diagnostics, and HAProxy parser
+  validation inside backend/frontend configuration snippets. Unrelated YAML is left to the IDE.
 
 ![Routing lint](screenshots/05-routing-lint.png)
 
@@ -126,6 +129,10 @@ claims are left alone.
 Every file recognized as HAProxy, by name or by its headers, gets the same syntax highlighting, validation,
 completion, hover, navigation and formatting.
 
+Kubernetes YAML is attached to the language server only when it contains a `haproxy.org/*` annotation, an
+`Ingress` selecting `ingressClassName: haproxy`, or a named HAProxy controller ConfigMap. The plugin does not
+replace YAML highlighting or formatting and ignores unrelated manifests.
+
 ## Install
 
 From the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support): *Settings | Plugins | Marketplace*, search for **HAProxy Language Support**.
@@ -159,8 +166,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.9.0
-haproxyServerSha256=49af4ccdaf092478cf5e695145081fd5a96b4f78140c5851202fd97ff3c1a456
+haproxyServerVersion=0.11.0
+haproxyServerSha256=20e8eb4eaa716188c5e202deef887ea9345558c59a918e8d9c82922079945cc9
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

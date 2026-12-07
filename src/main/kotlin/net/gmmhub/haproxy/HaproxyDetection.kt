@@ -8,6 +8,7 @@ internal object HaproxyDetection {
     private val EXACT_NAMES = setOf("haproxy.cfg", "haproxy.conf")
     private val PREFIXED_CFG = Regex("""haproxy.*\.cfg""")
     private val CANDIDATE_EXTENSION = Regex(""".*\.(cfg|conf)""", RegexOption.IGNORE_CASE)
+    private val YAML_EXTENSION = Regex(""".*\.ya?ml""", RegexOption.IGNORE_CASE)
 
     // HAProxy requires section headers at column 0. A keyword followed by `=` or `:` is a
     // `key = value` setting (php-fpm, dovecot, ini), not a header.
@@ -26,4 +27,23 @@ internal object HaproxyDetection {
 
     fun looksLikeHaproxyConfig(text: CharSequence): Boolean =
         text.lineSequence().take(LINE_LIMIT).any { SECTION_HEADER.containsMatchIn(it) }
+
+    /** True only for YAML resources that the bundled HAProxy language server intentionally owns. */
+    fun looksLikeKubernetesIngress(name: String, text: CharSequence): Boolean {
+        if (!YAML_EXTENSION.matches(name)) return false
+        val source = text.toString()
+        val ingressClass = Regex(
+            """(?im)^\s*(?:ingressClassName|className|class|kubernetes\.io/ingress\.class)\s*:\s*["']?haproxy\b""",
+        ).containsMatchIn(source)
+        val ingress = Regex("""(?m)^\s*kind\s*:\s*Ingress\s*$""").containsMatchIn(source)
+        val configMap = Regex("""(?m)^\s*kind\s*:\s*ConfigMap\s*$""").containsMatchIn(source) &&
+            Regex("""(?im)^\s*name\s*:\s*[^\n]*haproxy""").containsMatchIn(source)
+        val helmValues = name.startsWith("values") && ingressClass
+        return hasHaproxyAnnotation(source) || (ingress && ingressClass) || helmValues || configMap
+    }
+
+    private fun hasHaproxyAnnotation(text: String): Boolean = text.lineSequence().any { line ->
+        val key = line.substringBefore(':').trim().trim('"', '\'')
+        key.startsWith("haproxy.org/") && key.length > "haproxy.org/".length
+    }
 }

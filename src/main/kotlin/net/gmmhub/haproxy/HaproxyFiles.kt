@@ -20,6 +20,9 @@ internal object HaproxyFiles {
     fun isHaproxyConfig(file: VirtualFile): Boolean =
         !file.isDirectory && (matchesByName(file) || isDetectedByContent(file))
 
+    fun isSupportedDocument(file: VirtualFile): Boolean =
+        isHaproxyConfig(file) || isKubernetesIngress(file)
+
     fun matchesByName(file: VirtualFile): Boolean = HaproxyDetection.matchesByName(file.name, file.parent?.name)
 
     fun nameBasedFileTypeName(file: VirtualFile): String =
@@ -35,6 +38,10 @@ internal object HaproxyFiles {
         file.putUserData(DETECTION, stamp to detected)
         return detected
     }
+
+    private fun isKubernetesIngress(file: VirtualFile): Boolean =
+        !file.isDirectory && file.isInLocalFileSystem &&
+            HaproxyDetection.looksLikeKubernetesIngress(file.name, readPrefix(file))
 
     // HAProxy configs are ASCII; asking the file for its charset would recurse into the file type lookup.
     private fun readPrefix(file: VirtualFile): String =

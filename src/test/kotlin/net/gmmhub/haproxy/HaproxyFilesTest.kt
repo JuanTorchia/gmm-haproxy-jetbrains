@@ -58,6 +58,16 @@ class HaproxyFilesTest : BasePlatformTestCase() {
         assertFalse(HaproxyFiles.isHaproxyConfig(LightVirtualFile("edge.cfg", "global\n")))
     }
 
+    fun `test supports HAProxy Kubernetes manifests without treating them as config files`() {
+        val ingress = localFile(
+            "k8s/ingress.yaml",
+            "kind: Ingress\nspec:\n  ingressClassName: haproxy\n",
+        )
+        assertTrue(HaproxyFiles.isSupportedDocument(ingress))
+        assertFalse(HaproxyFiles.isHaproxyConfig(ingress))
+        assertFalse(HaproxyFiles.isSupportedDocument(localFile("k8s/service.yaml", "kind: Service\n")))
+    }
+
     fun `test overrider keeps files that are already TextMate`() {
         val file = localFile("lb/edge.cfg", "global\n")
         val byName = FileTypeManager.getInstance().getFileTypeByFileName(file.nameSequence)
