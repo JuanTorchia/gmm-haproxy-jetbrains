@@ -28,8 +28,9 @@ internal object HaproxyNode {
         pathValue: String?,
         // Empty outside Windows, where the bare name is the executable.
         extensions: List<String> = PathEnvironmentVariableUtil.getWindowsExecutableFileExtensions().ifEmpty { listOf("") },
+        isExecutable: (File) -> Boolean = { it.isFile && it.canExecute() },
     ): File? =
         PathEnvironmentVariableUtil.getPathDirs(pathValue.orEmpty()).asSequence()
             .flatMap { dir -> extensions.asSequence().map { File(dir, name + it) } }
-            .firstOrNull { it.isFile && it.canExecute() }
+            .firstOrNull(isExecutable)
 }
