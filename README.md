@@ -60,6 +60,18 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 `demo/routing/haproxy.cfg` reproduces the routing lint screenshot in `./gradlew runIde`.
 
+## Try each feature
+
+The commented files in [`examples/`](examples/) are opened and asserted by CI through the bundled language server.
+
+| Feature | Example |
+|---|---|
+| Validation, completion, hover, navigation and formatting | [`production-ready.cfg`](examples/production-ready.cfg) |
+| Removed directives, undefined backends and timeout units | [`diagnostics.cfg`](examples/diagnostics.cfg) |
+| TLS profile lint and quick fixes | [`tls-security.cfg`](examples/tls-security.cfg) |
+| Certificate parsing and expiry checks | [`certificate-checks.cfg`](examples/certificate-checks.cfg) |
+| Kubernetes Ingress annotations | [`kubernetes-ingress.yaml`](examples/kubernetes-ingress.yaml) |
+
 ## Requirements
 
 - A JetBrains IDE based on 2026.1.4 or later that includes the platform LSP support. JetBrains documents it
@@ -95,6 +107,7 @@ settings instead, for example `/home/me/.nvm/versions/node/v24.12.0/bin/node` or
 
 *Settings | Languages & Frameworks | HAProxy*
 
+<!-- settings:start -->
 | Setting | Default | Description |
 |---|---|---|
 | This project: HAProxy version | same as all projects | Overrides the version for the current project. Stored in `.idea/haproxy.xml`. |
@@ -104,6 +117,9 @@ settings instead, for example `/home/me/.nvm/versions/node/v24.12.0/bin/node` or
 | Report missing acl -f and map files | on | Turn off when those files only exist on the load balancer. |
 | Check TLS settings against the Mozilla profile | on, intermediate | TLS lint; `modern` allows only TLSv1.3. |
 | Complete directives and options | on | Completion from the language server (live templates stay available). |
+<!-- settings:end -->
+
+This table is generated from the Kotlin settings model with `node scripts/generate-readme-settings.cjs`.
 
 Changes restart the language server in every open project.
 
@@ -137,11 +153,24 @@ replace YAML highlighting or formatting and ignores unrelated manifests.
 
 ## Install
 
-From the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support): *Settings | Plugins | Marketplace*, search for **HAProxy Language Support**.
+| Channel | Install or learn more |
+|---|---|
+| JetBrains Marketplace | [Install HAProxy Language Support](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support) from *Settings | Plugins | Marketplace*. |
+| GitHub release | [Download the signed ZIP](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases) and choose *Install Plugin from Disk*. |
+| GMM Hub | [Product page, setup guide and support](https://gmmhub.net/products/haproxy-jetbrains) |
+| VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-haproxy-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-haproxy-vscode) |
 
-From a release ZIP: download `gmm-haproxy-jetbrains-<version>.zip` from
-[GitHub Releases](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases), then
-*Settings | Plugins | ⚙ | Install Plugin from Disk*.
+## FAQ and troubleshooting
+
+**Why do I only get syntax highlighting?** The language server needs Node.js. Run `node --version`, then set the full executable path under *Settings | Languages & Frameworks | HAProxy* and restart the server from *Tools | HAProxy*.
+
+**Why is a `.cfg` file not recognized?** Name it `haproxy.cfg`, use a `haproxy*.cfg` name, place it in a directory named `haproxy`, or include an HAProxy section header near the top. Files claimed by another language plugin are intentionally left alone.
+
+**Why is `acl -f` or `map()` reported missing?** Referenced files are resolved inside the project. If they exist only on the load balancer, disable *Report missing acl -f and map files*.
+
+**How do I report a false positive?** Open a [bug report](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/issues/new/choose) with the smallest safe configuration and exact plugin, IDE, Node.js and HAProxy versions. Use [Discussions](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/discussions) for setup questions.
+
+**Which IDEs are compatible?** Any JetBrains IDE built on platform 2026.1.4 or later with LSP support. The release is continuously verified against the exact builds listed in [Requirements](#requirements).
 
 ## Development
 

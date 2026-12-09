@@ -8,6 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 const CACHE = path.join(ROOT, '.cache', 'haproxy-corpus');
 const INDEX = path.join(CACHE, 'index.json');
 const SERVER = path.join(ROOT, 'build', 'haproxy-server', 'extension', 'server', 'out', 'server.js');
+const EXAMPLES = path.join(ROOT, 'examples');
 const DIAGNOSTIC_TIMEOUT_MS = 30_000;
 const STARTUP_BUDGET_MS = 1_000;
 const LARGE_FILE_BUDGET_MS = 1_000;
@@ -132,6 +133,25 @@ function readEntries() {
   });
 }
 
+function readExamples() {
+  const specifications = [
+    { file: 'production-ready.cfg', expected: [], noErrors: true },
+    { file: 'diagnostics.cfg', expected: ['reqrep', 'missing_backend', 'milliseconds'] },
+    { file: 'tls-security.cfg', expected: ['TLSv1.0'] },
+    { file: 'certificate-checks.cfg', expected: ['expired'] },
+    { file: 'kubernetes-ingress.yaml', expected: ['haproxy-kubernetes-ingress-unknown-key'] },
+  ];
+  return specifications.map((specification) => {
+    const file = path.join(EXAMPLES, specification.file);
+    return {
+      ...specification,
+      uri: pathToFileURL(file).href,
+      text: fs.readFileSync(file, 'utf8'),
+      languageId: specification.file.endsWith('.yaml') ? 'yaml' : 'haproxy',
+    };
+  });
+}
+
 function openDocument(client, document) {
   client.send({
     method: 'textDocument/didOpen',
@@ -149,6 +169,7 @@ function openDocument(client, document) {
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
+  const examples = readExamples();
   const client = new LspClient(SERVER);
   try {
     const startupStarted = performance.now();
@@ -163,6 +184,29 @@ async function main() {
       throw new Error(`Language server startup took ${startupElapsed.toFixed(1)} ms (budget ${STARTUP_BUDGET_MS} ms)`);
     }
     client.send({ method: 'initialized', params: {} });
+
+    const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
+    examples.forEach((example) => openDocument(client, example));
+    const exampleResults = await withTimeout(
+      Promise.all(examplePending),
+      DIAGNOSTIC_TIMEOUT_MS,
+      `Language server did not diagnose all ${examples.length} examples`,
+    );
+    examples.forEach((example, index) => {
+      const diagnostics = exampleResults[index];
+      if (example.noErrors && diagnostics.some((diagnostic) => diagnostic.severity === 1)) {
+        throw new Error(`${example.file} has unexpected errors: ${diagnostics.map((item) => item.message).join('; ')}`);
+      }
+      const searchable = diagnostics.map((diagnostic) => `${diagnostic.code || ''} ${diagnostic.message}`).join('\n');
+      example.expected.forEach((fragment) => {
+        if (!searchable.toLowerCase().includes(fragment.toLowerCase())) {
+          throw new Error(`${example.file} did not report ${fragment}; got:\n${searchable}`);
+        }
+      });
+    });
+    examples.forEach((example) => client.send({
+      method: 'textDocument/didClose', params: { textDocument: { uri: example.uri } },
+    }));
 
     const pending = entries.map((entry) => client.waitForDiagnostics(entry.uri));
     entries.forEach((entry) => openDocument(client, entry));
@@ -206,7 +250,8 @@ async function main() {
 
     const configs = entries.filter((entry) => entry.kind === 'haproxy').length;
     console.log(
-      `LSP corpus passed: ${configs} HAProxy configs, ${entries.length - configs} Kubernetes manifests; ` +
+      `LSP corpus passed: ${examples.length} documented examples, ${configs} HAProxy configs, ` +
+      `${entries.length - configs} Kubernetes manifests; ` +
       `startup ${startupElapsed.toFixed(1)} ms; 5,000-line diagnostics ${largeElapsed.toFixed(1)} ms.`,
     );
   } catch (error) {

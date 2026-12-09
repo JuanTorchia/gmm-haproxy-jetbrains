@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a reproducible plugin problem
+title: "bug: "
+labels: [bug, needs-triage]
+body:
+  - type: input
+    id: plugin-version
+    attributes:
+      label: Plugin version
+      placeholder: 0.6.2
+    validations:
+      required: true
+  - type: input
+    id: ide
+    attributes:
+      label: IDE and build
+      placeholder: IntelliJ IDEA 2026.2, build IU-262.x
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Ubuntu 26.04, macOS 27, Windows 11
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node.js version and configured path
+      placeholder: v24.x, node from PATH
+    validations:
+      required: true
+  - type: input
+    id: haproxy
+    attributes:
+      label: Selected HAProxy version
+      placeholder: 3.2
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Minimal sample configuration
+      description: Remove credentials, certificates and private hostnames.
+      render: haproxy
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and expected behavior
+      description: Tell us what you did, what happened and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Include the HAProxy language server log if relevant. Never include private keys.
