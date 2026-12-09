@@ -2,6 +2,7 @@
     <id>net.gmmhub.haproxy</id>
     <name>HAProxy Language Support</name>
     <vendor email="me@juanchi.dev" url="https://gmmhub.net/">GMM Software Solutions</vendor>
+    <category>Network</category>
 
     <description><![CDATA[
     Version-aware HAProxy configuration support for JetBrains IDEs. Catch config mistakes
@@ -54,13 +55,23 @@
     Without Node.js, only syntax highlighting works, and the IDE shows a warning with a link to that page.
     <br/><br/>
     Guide: <a href="https://gmmhub.net/haproxy-config-check?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=haproxy-jetbrains-guide">gmmhub.net/haproxy-config-check</a> ·
-    Source and issues: <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">GitHub</a>
+    <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">Source</a> ·
+    <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains/issues">Issues</a> ·
+    <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains/discussions">Q&amp;A</a>
     <br/><br/>
     Need help with HAProxy in your team's workflow?
     <a href="https://gmmhub.net/work-with-gmm?utm_source=jetbrains-marketplace&amp;utm_medium=listing&amp;utm_campaign=listing-links-202611&amp;utm_content=haproxy-jetbrains-work">See how to work with GMM</a>.
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.6.2</b>
+    <ul>
+      <li>Adds tested, commented examples for validation, TLS lint, certificate expiry checks and HAProxy
+          Kubernetes Ingress annotations.</li>
+      <li>Improves installation, compatibility, troubleshooting and support guidance, with direct links to
+          JetBrains Marketplace, GMM Hub, GitHub Discussions and the sibling VS Code extension.</li>
+      <li>Adds structured issue intake and project contribution, security and conduct policies.</li>
+    </ul>
     <b>0.6.1</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.11.1, removing false unknown-directive errors in common

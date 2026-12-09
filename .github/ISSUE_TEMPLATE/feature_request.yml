@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to existing language support
+title: "enhancement: "
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What editor workflow is difficult today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+      description: Include an HAProxy configuration example when possible.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Validation, Completion, TLS or certificates, Kubernetes Ingress, IDE integration, Documentation]
+    validations:
+      required: true
