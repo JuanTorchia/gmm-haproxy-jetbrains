@@ -1,6 +1,7 @@
 package net.gmmhub.haproxy
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -41,8 +42,13 @@ class HaproxyNodeTest {
         val bin = temp.newFolder("usr-bin")
         val node = File(bin, "node$extension").apply { createNewFile(); setExecutable(true) }
         val path = listOf(empty, notExecutable, bin).joinToString(File.pathSeparator)
-        assertEquals(node, HaproxyNode.findOnPath("node", path, listOf(extension)))
-        assertEquals(null, HaproxyNode.findOnPath("node", empty.path, listOf(extension)))
+        assertEquals(node, HaproxyNode.findOnPath("node", path, listOf(extension)) { it == node })
+        assertEquals(null, HaproxyNode.findOnPath("node", empty.path, listOf(extension)) { it == node })
+    }
+
+    @Test
+    fun `finds the installed Node executable`() {
+        assertNotNull(HaproxyNode.findOnPath("node", System.getenv("PATH")))
     }
 
     @Test
