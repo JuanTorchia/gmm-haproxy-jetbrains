@@ -1,0 +1,223 @@
+const { spawn } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { performance } = require('node:perf_hooks');
+
+const ROOT = path.resolve(__dirname, '..');
+const CACHE = path.join(ROOT, '.cache', 'haproxy-corpus');
+const INDEX = path.join(CACHE, 'index.json');
+const SERVER = path.join(ROOT, 'build', 'haproxy-server', 'extension', 'server', 'out', 'server.js');
+const DIAGNOSTIC_TIMEOUT_MS = 30_000;
+const STARTUP_BUDGET_MS = 1_000;
+const LARGE_FILE_BUDGET_MS = 1_000;
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+function withTimeout(promise, milliseconds, message) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), milliseconds);
+    promise.then(
+      (value) => { clearTimeout(timer); resolve(value); },
+      (error) => { clearTimeout(timer); reject(error); },
+    );
+  });
+}
+
+class LspClient {
+  constructor(server) {
+    this.process = spawn(process.execPath, [server, '--stdio'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    this.buffer = Buffer.alloc(0);
+    this.responses = new Map();
+    this.diagnostics = new Map();
+    this.stderr = '';
+    this.exit = deferred();
+    this.process.stdout.on('data', (chunk) => this.accept(chunk));
+    this.process.stderr.on('data', (chunk) => { this.stderr += chunk.toString(); });
+    this.process.on('exit', (code, signal) => this.exit.resolve({ code, signal }));
+    this.process.on('error', (error) => this.exit.reject(error));
+  }
+
+  send(message) {
+    const json = JSON.stringify({ jsonrpc: '2.0', ...message });
+    this.process.stdin.write(`Content-Length: ${Buffer.byteLength(json)}\r\n\r\n${json}`);
+  }
+
+  request(id, method, params) {
+    const result = deferred();
+    this.responses.set(id, result);
+    this.send({ id, method, params });
+    return result.promise;
+  }
+
+  waitForDiagnostics(uri) {
+    const existing = this.diagnostics.get(uri);
+    if (existing) return Promise.resolve(existing.value);
+    const result = deferred();
+    this.diagnostics.set(uri, result);
+    return result.promise;
+  }
+
+  accept(chunk) {
+    this.buffer = Buffer.concat([this.buffer, chunk]);
+    while (true) {
+      const headerEnd = this.buffer.indexOf('\r\n\r\n');
+      if (headerEnd === -1) return;
+      const header = this.buffer.subarray(0, headerEnd).toString('ascii');
+      const match = /^Content-Length:\s*(\d+)$/im.exec(header);
+      if (!match) throw new Error(`Invalid LSP header: ${header}`);
+      const length = Number(match[1]);
+      const bodyStart = headerEnd + 4;
+      if (this.buffer.length < bodyStart + length) return;
+      const message = JSON.parse(this.buffer.subarray(bodyStart, bodyStart + length).toString('utf8'));
+      this.buffer = this.buffer.subarray(bodyStart + length);
+      this.handle(message);
+    }
+  }
+
+  handle(message) {
+    if (message.id !== undefined && (message.result !== undefined || message.error !== undefined)) {
+      const response = this.responses.get(message.id);
+      if (!response) return;
+      this.responses.delete(message.id);
+      if (message.error) response.reject(new Error(message.error.message));
+      else response.resolve(message.result);
+      return;
+    }
+    if (message.method === 'textDocument/publishDiagnostics') {
+      const waiting = this.diagnostics.get(message.params.uri);
+      if (waiting?.resolve) {
+        this.diagnostics.set(message.params.uri, { value: message.params.diagnostics });
+        waiting.resolve(message.params.diagnostics);
+      } else {
+        this.diagnostics.set(message.params.uri, { value: message.params.diagnostics });
+      }
+    }
+  }
+
+  async stop() {
+    if (this.process.exitCode !== null) return;
+    try {
+      await withTimeout(this.request(99, 'shutdown', null), 2_000, 'Language server did not shut down');
+      this.send({ method: 'exit', params: null });
+      await withTimeout(this.exit.promise, 2_000, 'Language server did not exit');
+    } catch {
+      this.process.kill();
+    }
+  }
+}
+
+function readEntries() {
+  const entries = JSON.parse(fs.readFileSync(INDEX, 'utf8'));
+  if (entries.length < 50 || entries.length > 200) {
+    throw new Error(`Expected 50-200 corpus files, found ${entries.length}`);
+  }
+  return entries.map((entry, index) => {
+    const file = path.join(CACHE, entry.file);
+    return {
+      ...entry,
+      index,
+      uri: pathToFileURL(file).href,
+      text: fs.readFileSync(file, 'utf8'),
+      languageId: entry.kind === 'kubernetes' ? 'yaml' : 'haproxy',
+    };
+  });
+}
+
+function openDocument(client, document) {
+  client.send({
+    method: 'textDocument/didOpen',
+    params: {
+      textDocument: {
+        uri: document.uri,
+        languageId: document.languageId,
+        version: 1,
+        text: document.text,
+      },
+    },
+  });
+}
+
+async function main() {
+  if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
+  const entries = readEntries();
+  const client = new LspClient(SERVER);
+  try {
+    const startupStarted = performance.now();
+    await withTimeout(client.request(1, 'initialize', {
+      processId: process.pid,
+      rootUri: pathToFileURL(ROOT).href,
+      capabilities: {},
+      workspaceFolders: [{ uri: pathToFileURL(ROOT).href, name: 'gmm-haproxy-jetbrains' }],
+    }), 5_000, 'Language server did not initialize');
+    const startupElapsed = performance.now() - startupStarted;
+    if (startupElapsed >= STARTUP_BUDGET_MS) {
+      throw new Error(`Language server startup took ${startupElapsed.toFixed(1)} ms (budget ${STARTUP_BUDGET_MS} ms)`);
+    }
+    client.send({ method: 'initialized', params: {} });
+
+    const pending = entries.map((entry) => client.waitForDiagnostics(entry.uri));
+    entries.forEach((entry) => openDocument(client, entry));
+    const results = await withTimeout(
+      Promise.all(pending),
+      DIAGNOSTIC_TIMEOUT_MS,
+      `Language server did not diagnose all ${entries.length} corpus files`,
+    );
+    const failures = [];
+    entries.forEach((entry, index) => {
+      if (entry.kind !== 'haproxy' || entry.knownInvalid) return;
+      const errors = results[index].filter((diagnostic) => diagnostic.severity === 1);
+      if (errors.length) failures.push(`${entry.repository}/${entry.path}: ${errors.map((error) => error.message).join('; ')}`);
+    });
+    if (failures.length) throw new Error(`Unexpected corpus errors:\n${failures.join('\n')}`);
+
+    entries.forEach((entry) => client.send({
+      method: 'textDocument/didClose', params: { textDocument: { uri: entry.uri } },
+    }));
+    // A request is an in-protocol barrier: the server has processed every close before replying.
+    await client.request(2, 'textDocument/documentSymbol', {
+      textDocument: { uri: entries[0].uri },
+    });
+    const samples = entries.filter((entry) => entry.kind === 'haproxy').map((entry) => entry.text);
+    let largeLines = samples.join('\n').split('\n');
+    while (largeLines.length <= 5_000) largeLines = largeLines.concat(largeLines);
+    const largeText = largeLines.slice(0, 5_001).join('\n');
+    const largeDocument = {
+      uri: pathToFileURL(path.join(CACHE, 'large-corpus.cfg')).href,
+      languageId: 'haproxy',
+      text: largeText,
+    };
+    const largeDiagnostics = client.waitForDiagnostics(largeDocument.uri);
+    const largeStarted = performance.now();
+    openDocument(client, largeDocument);
+    await withTimeout(largeDiagnostics, 5_000, 'Language server did not diagnose the 5,000-line file');
+    const largeElapsed = performance.now() - largeStarted;
+    if (largeElapsed >= LARGE_FILE_BUDGET_MS) {
+      throw new Error(`5,000-line LSP validation took ${largeElapsed.toFixed(1)} ms (budget ${LARGE_FILE_BUDGET_MS} ms)`);
+    }
+
+    const configs = entries.filter((entry) => entry.kind === 'haproxy').length;
+    console.log(
+      `LSP corpus passed: ${configs} HAProxy configs, ${entries.length - configs} Kubernetes manifests; ` +
+      `startup ${startupElapsed.toFixed(1)} ms; 5,000-line diagnostics ${largeElapsed.toFixed(1)} ms.`,
+    );
+  } catch (error) {
+    if (client.stderr.trim()) console.error(`Language server stderr:\n${client.stderr.trim()}`);
+    throw error;
+  } finally {
+    await client.stop();
+  }
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.stack : String(error));
+  process.exitCode = 1;
+});

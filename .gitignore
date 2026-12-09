@@ -44,3 +44,7 @@ demo/.idea/
 
 # Kotlin compiler session data
 .kotlin/
+
+# Fetched public corpus (pinned sources are tracked, downloaded files are not)
+.cache/
+__pycache__/

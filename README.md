@@ -28,7 +28,7 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
   - ACLs defined but never used in a condition (shown faded).
   - Frontends, backends and listens without `timeout client`, `connect` or `server`, counting their defaults.
   - `acl -f` and `map()` files that are not next to the config or in the project.
-- **TLS lint** against the [Mozilla Server Side TLS](https://ssl-config.mozilla.org/) intermediate or modern
+- **TLS lint** against the [TLSRef Configurator](https://configurator.tlsref.org/) intermediate or modern
   profile (guideline 6.0): weak protocols, ciphers and DH parameters, HSTS, cipher order and session tickets.
 - **Certificates** behind `crt`, `crt-list` and `ca-file`: hover with subject, SANs, issuer, expiry and whether
   the key matches, and diagnostics for expired or expiring certificates, mismatched keys and incomplete chains.
@@ -62,8 +62,10 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ## Requirements
 
-- A JetBrains IDE based on 2026.1 or later that includes the platform LSP support
-  (verified on IntelliJ IDEA 2026.1 and 2026.2, and PyCharm 2026.1).
+- A JetBrains IDE based on 2026.1.4 or later that includes the platform LSP support. JetBrains documents it
+  for IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, DataSpell, RubyMine, CLion, DataGrip, GoLand, Rider and
+  RustRover. This release is verified on IntelliJ IDEA 2026.1.4 through 2026.3, the latest public preview,
+  and PyCharm 2026.3.1.
 - **Node.js** (current LTS) to run the language server. Everything except syntax highlighting comes from
   that server.
 
@@ -150,7 +152,8 @@ Requirements: JDK 21 (Gradle toolchains can provision it).
 ./gradlew buildPlugin   # build/distributions/gmm-haproxy-jetbrains-<version>.zip
 ./gradlew runIde        # IntelliJ IDEA sandbox that opens demo/
 ./gradlew runPyCharm    # PyCharm sandbox that opens demo/
-./gradlew verifyPlugin  # Plugin Verifier: IDEA 2026.1.4, IDEA 2026.2.2, PyCharm 2026.1.3
+./gradlew corpusTest    # 126 pinned public configs/manifests through the bundled LSP
+./gradlew verifyPlugin  # Plugin Verifier: IDEA 2026.1.4 through 2026.3 + latest preview, PyCharm 2026.3.1
 ```
 
 Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs that are already on disk:
@@ -166,8 +169,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.11.0
-haproxyServerSha256=20e8eb4eaa716188c5e202deef887ea9345558c59a918e8d9c82922079945cc9
+haproxyServerVersion=0.11.1
+haproxyServerSha256=9232c3affc233bee4855ef8f72cd46deaef7a2a2046497e9f8cb33665cd49be8
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the
