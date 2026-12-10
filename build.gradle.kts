@@ -23,7 +23,7 @@ plugins {
 }
 
 group = "net.gmmhub"
-version = project.findProperty("pluginVersion")?.toString() ?: "0.6.2"
+version = project.findProperty("pluginVersion")?.toString() ?: "0.7.0"
 
 repositories {
     mavenCentral()
@@ -95,7 +95,7 @@ val extractLanguageServer = tasks.register<Sync>("extractLanguageServer") {
 
 val fetchHaproxyCorpus = tasks.register<Exec>("fetchHaproxyCorpus") {
     group = "verification"
-    description = "Fetches 50-200 pinned public HAProxy and Kubernetes corpus files."
+    description = "Fetches 50-200 pinned public HAProxy and Kubernetes corpus files plus the HAProxy 3.2 reg-tests."
     inputs.file(layout.projectDirectory.file("test/corpus/sources.json"))
     inputs.file(layout.projectDirectory.file("scripts/fetch-haproxy-corpus.cjs"))
     outputs.file(layout.projectDirectory.file(".cache/haproxy-corpus/index.json"))

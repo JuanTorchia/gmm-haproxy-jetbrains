@@ -21,7 +21,7 @@ class HaproxySettingsTest {
     @Test
     fun `offers the same versions as the VS Code extension`() {
         assertEquals(
-            listOf("2.4", "2.6", "2.8", "3.0", "3.1", "3.2", "3.3", "3.4"),
+            listOf("2.4", "2.6", "2.8", "3.0", "3.1", "3.2", "3.3", "3.4", "3.5"),
             HaproxySettings.SUPPORTED_VERSIONS.keys.toList(),
         )
     }

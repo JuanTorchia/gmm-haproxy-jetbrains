@@ -98,6 +98,7 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
             "3.2" to "HAProxy 3.2 LTS (recommended)",
             "3.3" to "HAProxy 3.3",
             "3.4" to "HAProxy 3.4 LTS (latest LTS)",
+            "3.5" to "HAProxy 3.5 (latest stable)",
         )
 
         fun getInstance(): HaproxySettings = service()
