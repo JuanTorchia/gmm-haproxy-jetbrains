@@ -5,6 +5,7 @@ Open this directory as a project after installing the plugin. The files are deli
 | Example | What it demonstrates |
 |---|---|
 | [`production-ready.cfg`](production-ready.cfg) | A clean HTTP frontend/backend, completion, hover, navigation and formatting |
+| [`acme-haproxy-3.2.cfg`](acme-haproxy-3.2.cfg) | Native ACME, `ssl-f-use`, `cpu-policy` and `http-request pause` validated against HAProxy 3.2 |
 | [`diagnostics.cfg`](diagnostics.cfg) | Removed directives, undefined backends and unitless timeouts |
 | [`tls-security.cfg`](tls-security.cfg) | TLS profile lint for obsolete protocols |
 | [`certificate-checks.cfg`](certificate-checks.cfg) | Certificate parsing and expiry diagnostics |

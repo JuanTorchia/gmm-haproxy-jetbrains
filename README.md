@@ -18,7 +18,7 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ## Features
 
-- **Version-aware validation** for HAProxy 2.4 to 3.4: unknown or removed directives, directives in the wrong
+- **Version-aware validation** for HAProxy 2.4 to 3.5: unknown or removed directives, directives in the wrong
   section, missing arguments, out-of-range ports, unitless timeouts, deprecated options and `use_backend`
   targets that do not exist.
 - **Routing lint**: the config is valid, but it does not route the way it reads.
@@ -67,6 +67,7 @@ The commented files in [`examples/`](examples/) are opened and asserted by CI th
 | Feature | Example |
 |---|---|
 | Validation, completion, hover, navigation and formatting | [`production-ready.cfg`](examples/production-ready.cfg) |
+| Native ACME and other HAProxy 3.2 keywords | [`acme-haproxy-3.2.cfg`](examples/acme-haproxy-3.2.cfg) |
 | Removed directives, undefined backends and timeout units | [`diagnostics.cfg`](examples/diagnostics.cfg) |
 | TLS profile lint and quick fixes | [`tls-security.cfg`](examples/tls-security.cfg) |
 | Certificate parsing and expiry checks | [`certificate-checks.cfg`](examples/certificate-checks.cfg) |
@@ -198,8 +199,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.11.1
-haproxyServerSha256=9232c3affc233bee4855ef8f72cd46deaef7a2a2046497e9f8cb33665cd49be8
+haproxyServerVersion=0.12.0
+haproxyServerSha256=d921b542c7c70f0972cad4da8497682a70547d8f98dcbde3698c3087b478afd8
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

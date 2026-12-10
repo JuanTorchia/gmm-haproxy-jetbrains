@@ -13,7 +13,7 @@
     <br/><br/>
     Features:
     <ul>
-      <li>Validation against the HAProxy version you choose (2.4 to 3.4): unknown or removed directives,
+      <li>Validation against the HAProxy version you choose (2.4 to 3.5): unknown or removed directives,
           directives in the wrong section, missing arguments, out-of-range ports, unitless timeouts,
           deprecated options and undefined backends.</li>
       <li>Routing lint: rules written after ones HAProxy evaluates later, <code>use_backend</code> rules that
@@ -64,6 +64,18 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.7.0</b>
+    <ul>
+      <li>Adds HAProxy 3.5 as a validation target.</li>
+      <li>Bundles HAProxy Config language server 0.12.0: every keyword documented by the HAProxy 2.4–3.5 manuals
+          is known with the version that introduced it, including native ACME (<code>acme</code> section,
+          <code>ssl-f-use</code>), <code>cpu-policy</code>, <code>http-request pause</code> and the
+          <code>healthcheck</code>, <code>http-hardening</code>, <code>crt-store</code> and <code>traces</code>
+          sections. Valid HAProxy 3.2+ configurations no longer show false unknown-directive errors.</li>
+      <li>Keywords removed in 3.5 (<code>dispatch</code>, <code>option transparent</code>, <code>master-worker</code>,
+          the renamed <code>tune.quic.*</code> settings) are reported with a migration hint.</li>
+      <li>Adds a native ACME example, checked against the bundled server in CI.</li>
+    </ul>
     <b>0.6.2</b>
     <ul>
       <li>Adds tested, commented examples for validation, TLS lint, certificate expiry checks and HAProxy
@@ -153,7 +165,7 @@
     <ul>
       <li>Syntax highlighting, version-aware validation, completion, hover documentation,
           go to definition and rename through the HAProxy Config language server 0.6.1.</li>
-      <li>Settings page for the HAProxy version (2.4 to 3.4) and the Node.js executable.</li>
+      <li>Settings page for the HAProxy version (2.4 to 3.5) and the Node.js executable.</li>
       <li>Detection of HAProxy files by name and by section headers.</li>
       <li>Warning with a shortcut to the settings when Node.js cannot be found.</li>
     </ul>

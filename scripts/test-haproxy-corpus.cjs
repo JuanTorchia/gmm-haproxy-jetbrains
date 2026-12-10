@@ -12,6 +12,7 @@ const EXAMPLES = path.join(ROOT, 'examples');
 const DIAGNOSTIC_TIMEOUT_MS = 30_000;
 const STARTUP_BUDGET_MS = 1_000;
 const LARGE_FILE_BUDGET_MS = 1_000;
+const DEFAULT_HAPROXY_VERSION = '3.2';
 
 function deferred() {
   let resolve;
@@ -118,8 +119,14 @@ class LspClient {
 
 function readEntries() {
   const entries = JSON.parse(fs.readFileSync(INDEX, 'utf8'));
-  if (entries.length < 50 || entries.length > 200) {
-    throw new Error(`Expected 50-200 corpus files, found ${entries.length}`);
+  const pinned = entries.filter((entry) => entry.kind !== 'vtc').length;
+  if (pinned < 50 || pinned > 200) {
+    throw new Error(`Expected 50-200 corpus files, found ${pinned}`);
+  }
+  // The server validates against its default HAProxy version, which is the one the reg-tests target.
+  const regTests = entries.filter((entry) => entry.kind === 'vtc');
+  if (regTests.length < 250 || regTests.some((entry) => entry.version !== DEFAULT_HAPROXY_VERSION)) {
+    throw new Error(`Expected at least 250 HAProxy ${DEFAULT_HAPROXY_VERSION} reg-test configs, found ${regTests.length}`);
   }
   return entries.map((entry, index) => {
     const file = path.join(CACHE, entry.file);
@@ -136,6 +143,8 @@ function readEntries() {
 function readExamples() {
   const specifications = [
     { file: 'production-ready.cfg', expected: [], noErrors: true },
+    // Native ACME and the other HAProxy 3.2 keywords, at the default version 3.2.
+    { file: 'acme-haproxy-3.2.cfg', expected: [], noErrors: true },
     { file: 'diagnostics.cfg', expected: ['reqrep', 'missing_backend', 'milliseconds'] },
     { file: 'tls-security.cfg', expected: ['TLSv1.0'] },
     { file: 'certificate-checks.cfg', expected: ['expired'] },
@@ -217,7 +226,7 @@ async function main() {
     );
     const failures = [];
     entries.forEach((entry, index) => {
-      if (entry.kind !== 'haproxy' || entry.knownInvalid) return;
+      if (entry.kind === 'kubernetes' || entry.knownInvalid) return;
       const errors = results[index].filter((diagnostic) => diagnostic.severity === 1);
       if (errors.length) failures.push(`${entry.repository}/${entry.path}: ${errors.map((error) => error.message).join('; ')}`);
     });
@@ -248,10 +257,10 @@ async function main() {
       throw new Error(`5,000-line LSP validation took ${largeElapsed.toFixed(1)} ms (budget ${LARGE_FILE_BUDGET_MS} ms)`);
     }
 
-    const configs = entries.filter((entry) => entry.kind === 'haproxy').length;
+    const count = (kind) => entries.filter((entry) => entry.kind === kind).length;
     console.log(
-      `LSP corpus passed: ${examples.length} documented examples, ${configs} HAProxy configs, ` +
-      `${entries.length - configs} Kubernetes manifests; ` +
+      `LSP corpus passed: ${examples.length} documented examples, ${count('haproxy')} HAProxy configs, ` +
+      `${count('vtc')} HAProxy reg-test configs, ${count('kubernetes')} Kubernetes manifests; ` +
       `startup ${startupElapsed.toFixed(1)} ms; 5,000-line diagnostics ${largeElapsed.toFixed(1)} ms.`,
     );
   } catch (error) {

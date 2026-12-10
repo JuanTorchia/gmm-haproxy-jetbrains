@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-10
+
+### Added
+
+- HAProxy 3.5 as a validation target.
+- A native ACME example (`examples/acme-haproxy-3.2.cfg`), checked against the bundled server in CI.
+
+### Changed
+
+- Bundled HAProxy Config language server 0.12.0. Every keyword documented by the HAProxy 2.4–3.5 configuration
+  manuals is known with the version that introduced it, including the `acme` section, `ssl-f-use`, `cpu-policy`,
+  `http-request pause`, and the `healthcheck`, `http-hardening`, `crt-store` and `traces` sections. Keywords removed
+  in 3.5 (`dispatch`, `transparent`, `option transparent`, `master-worker`, the renamed `tune.quic.*` settings) are
+  reported with a migration hint.
+
+### Fixed
+
+- Valid HAProxy 3.2+ configurations no longer show false unknown-directive errors for ACME, `ssl-f-use`,
+  `cpu-policy`, `tune.bufsize.large`, `healthcheck` or `http-request pause`.
+
 ## [0.6.2] - 2026-12-09
 
 ### Added
@@ -21,5 +41,6 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 Earlier release notes are available in [GitHub Releases](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases).
 
+[0.7.0]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.0...v0.6.1
