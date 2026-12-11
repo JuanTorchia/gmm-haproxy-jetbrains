@@ -23,6 +23,9 @@
           and DH parameters, HSTS, cipher order and session tickets.</li>
       <li>Certificates behind <code>crt</code>, <code>crt-list</code> and <code>ca-file</code>: hover with subject,
           SANs, issuer and expiry, and diagnostics for expired certificates, mismatched keys and incomplete chains.</li>
+      <li>Works with the <a href="https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer">CertView X.509</a>
+          plugin when it is installed: <i>Open in CertView</i> above every <code>crt</code> and <code>ca-file</code>,
+          with the certificate's expiry.</li>
       <li>Quick fixes for deprecated <code>option httpclose</code> / <code>option forceclose</code> and TLS findings.</li>
       <li>Completion for directives and <code>option</code> variants, filtered by section, and live templates for
           <code>global</code>, <code>defaults</code>, <code>frontend</code>, <code>backend</code>, <code>listen</code>,
@@ -64,6 +67,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.8.0</b>
+    <ul>
+      <li><i>Open in CertView</i> above <code>crt</code> and <code>ca-file</code> references, and in certificate
+          hovers, when the <a href="https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer">CertView X.509</a>
+          plugin is installed. It opens the certificate in CertView's viewer and shows the <code>crt</code> expiry.
+          A new setting turns it off.</li>
+    </ul>
     <b>0.7.0</b>
     <ul>
       <li>Adds HAProxy 3.5 as a validation target.</li>

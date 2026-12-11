@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] - 2026-12-11
+
+### Added
+
+- "Open in CertView" above `crt` and `ca-file` references, and in certificate hovers, when the
+  [CertView X.509](https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer) plugin is installed. It opens
+  the certificate in CertView's viewer and shows the expiry of `crt` certificates. A setting turns it off.
+
 ## [0.7.0] - 2026-12-10
 
 ### Added
@@ -41,6 +49,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 Earlier release notes are available in [GitHub Releases](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases).
 
+[0.8.0]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/JuanTorchia/gmm-haproxy-jetbrains/compare/v0.6.0...v0.6.1

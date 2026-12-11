@@ -20,6 +20,7 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
         var completionEnabled by property(true)
         var tlsLintEnabled by property(true)
         var tlsProfile by string(DEFAULT_TLS_PROFILE)
+        var certViewCodeLens by property(true)
     }
 
     /** HAProxy version to validate against; unknown stored values fall back to the default. */
@@ -68,14 +69,23 @@ class HaproxySettings : SimplePersistentStateComponent<HaproxySettings.SettingsS
             state.tlsProfile = value
         }
 
-    /** [version] is the HAProxy version of the project the server runs for (see [HaproxyProjectSettings]). */
-    fun asLspConfiguration(version: String = this.version): Map<String, Any> = mapOf(
+    /** Show "Open in CertView" above certificate references; only applies when CertView is installed. */
+    var certViewCodeLens: Boolean
+        get() = state.certViewCodeLens
+        set(value) {
+            state.certViewCodeLens = value
+        }
+
+    /**
+     * [version] is the HAProxy version of the project the server runs for (see [HaproxyProjectSettings]);
+     * [certViewInstalled] hides the CertView CodeLens when nothing can open it.
+     */
+    fun asLspConfiguration(version: String = this.version, certViewInstalled: Boolean = false): Map<String, Any> = mapOf(
         "version" to version,
         "validate" to mapOf("enable" to validationEnabled, "missingFiles" to reportMissingFiles),
         "completion" to mapOf("enable" to completionEnabled),
         "tls" to mapOf("lint" to mapOf("enable" to tlsLintEnabled), "profile" to tlsProfile),
-        // The "Open in CertView" CodeLens runs a VS Code command; there is no JetBrains handler for it.
-        "certView" to mapOf("codeLens" to false),
+        "certView" to mapOf("codeLens" to (certViewCodeLens && certViewInstalled)),
     )
 
     companion object {
