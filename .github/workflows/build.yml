@@ -89,6 +89,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
+      - name: Test scripts
+        run: node --test scripts/fetch-haproxy-corpus.test.cjs
+
       - name: Test and build plugin
         shell: bash
         run: |
