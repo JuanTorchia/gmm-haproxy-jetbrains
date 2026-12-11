@@ -33,6 +33,8 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **Certificates** behind `crt`, `crt-list` and `ca-file`: hover with subject, SANs, issuer, expiry and whether
   the key matches, and diagnostics for expired or expiring certificates, mismatched keys and incomplete chains.
   Only files inside the project are read.
+- **CertView**: with the [CertView X.509](https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer)
+  plugin installed, *Open in CertView* above every `crt` and `ca-file` opens the certificate in its viewer.
 - **Quick fixes** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) for deprecated `option httpclose` / `option forceclose` and
   TLS findings.
 - **Completion** for directives and `option` variants, filtered by section.

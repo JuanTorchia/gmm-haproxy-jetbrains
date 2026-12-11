@@ -16,6 +16,7 @@ class HaproxySettingsTest {
         assertTrue(settings.completionEnabled)
         assertTrue(settings.tlsLintEnabled)
         assertEquals("intermediate", settings.tlsProfile)
+        assertTrue(settings.certViewCodeLens)
     }
 
     @Test
@@ -69,6 +70,15 @@ class HaproxySettingsTest {
             ),
             settings.asLspConfiguration(),
         )
+    }
+
+    @Test
+    fun `sends the CertView CodeLens only when CertView is installed and the setting is on`() {
+        val settings = HaproxySettings()
+        assertEquals(mapOf("codeLens" to true), settings.asLspConfiguration("3.2", certViewInstalled = true)["certView"])
+        assertEquals(mapOf("codeLens" to false), settings.asLspConfiguration("3.2", certViewInstalled = false)["certView"])
+        settings.certViewCodeLens = false
+        assertEquals(mapOf("codeLens" to false), settings.asLspConfiguration("3.2", certViewInstalled = true)["certView"])
     }
 
     @Test

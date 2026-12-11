@@ -75,6 +75,17 @@ class HaproxyConfigurable(private val project: Project) : BoundConfigurable("HAP
                 checkBox("Complete directives and options")
                     .bindSelected(settings::completionEnabled)
             }
+            row {
+                checkBox("Show \"Open in CertView\" above certificate references")
+                    .bindSelected(settings::certViewCodeLens)
+                    .comment(
+                        if (HaproxyCertView.isInstalled()) {
+                            "Opens the certificate in the CertView X.509 plugin."
+                        } else {
+                            "Needs the free <a href=\"https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer\">CertView X.509</a> plugin."
+                        },
+                    )
+            }
         }
     }
 
