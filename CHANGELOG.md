@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] - 2026-12-13
+
+### Added
+
+- *Help | HAProxy Language Support: Star on GitHub / Report Issue* opens the GitHub repository, a new issue or
+  Discussions.
+- An occasional request to rate the plugin or star it on GitHub, after five days with a validated HAProxy file
+  over at least two weeks: never in the first session or while the IDE starts, at most twice, with *Later* and
+  *Don't ask again*. No telemetry or network requests; links open only when clicked.
+
+### Changed
+
+- The Marketplace listing and README link to the GitHub repository first, and the README compares the HAProxy
+  plugins on JetBrains Marketplace.
+
 ## [0.9.0] - 2026-12-13
 
 ### Changed

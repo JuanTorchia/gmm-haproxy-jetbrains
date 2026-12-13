@@ -1,12 +1,15 @@
 <idea-plugin url="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">
     <id>net.gmmhub.haproxy</id>
     <name>HAProxy Language Support</name>
-    <vendor email="me@juanchi.dev" url="https://gmmhub.net/">GMM Software Solutions</vendor>
+    <vendor email="me@juanchi.dev" url="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">GMM Software Solutions</vendor>
     <category>Network</category>
 
     <description><![CDATA[
     Version-aware HAProxy configuration support for JetBrains IDEs. Catch config mistakes
     while editing instead of when HAProxy refuses to reload.
+    <br/><br/>
+    Open source on <a href="https://github.com/JuanTorchia/gmm-haproxy-jetbrains">GitHub</a>. If it helps you,
+    a star helps others find it.
     <br/><br/>
     Beyond syntax checks, it lints routing logic: it tells you when the file does not route
     requests the way it reads.
@@ -67,6 +70,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.0</b>
+    <ul>
+      <li><i>Help | HAProxy Language Support: Star on GitHub / Report Issue</i> opens the GitHub repository,
+          a new issue or Discussions.</li>
+      <li>An occasional request to rate the plugin or star it on GitHub, after five days with a validated HAProxy
+          file over at least two weeks: never in the first session or while the IDE starts, at most twice, with
+          <i>Later</i> and <i>Don't ask again</i>. No telemetry or network requests; links open only when clicked.</li>
+    </ul>
     <b>0.9.0</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.13.0: configs split across files
@@ -223,5 +234,10 @@
                     text="Restart HAProxy Language Server"
                     description="Stop the HAProxy language server and start it again"/>
         </group>
+        <action id="net.gmmhub.haproxy.Community" class="net.gmmhub.haproxy.HaproxyCommunityAction"
+                text="HAProxy Language Support: Star on GitHub / Report Issue"
+                description="Star the plugin's GitHub repository, report an issue or ask a question">
+            <add-to-group group-id="HelpMenu" anchor="last"/>
+        </action>
     </actions>
 </idea-plugin>

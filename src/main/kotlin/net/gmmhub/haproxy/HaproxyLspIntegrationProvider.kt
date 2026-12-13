@@ -49,6 +49,7 @@ class HaproxyLspIntegrationProvider : LspIntegrationProvider, PluginAware {
             is NodeLookup.Found -> {
                 val serverScript = HaproxyPlugin.serverScript(plugin.pluginPath)
                 clientStarter.ensureClientStarted(HaproxyLspClientDescriptor(project, node.executable, serverScript))
+                HaproxyRatingPrompt.getInstance().onFileValidated(project)
             }
             is NodeLookup.ConfiguredPathInvalid -> notifyNodeUnavailable(
                 project,

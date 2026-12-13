@@ -1,5 +1,6 @@
 package net.gmmhub.haproxy
 
+import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.actionSystem.ActionUpdateThread
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.project.DumbAwareAction
@@ -40,5 +41,27 @@ class HaproxySelectVersionAction : HaproxyProjectAction() {
             }
             .createPopup()
             .showInBestPositionFor(e.dataContext)
+    }
+}
+
+/** Help menu entry that links to the GitHub repository: star it, report an issue or ask a question. */
+class HaproxyCommunityAction : DumbAwareAction() {
+    override fun getActionUpdateThread(): ActionUpdateThread = ActionUpdateThread.BGT
+
+    override fun actionPerformed(e: AnActionEvent) {
+        JBPopupFactory.getInstance()
+            .createPopupChooserBuilder(CHOICES.keys.toList())
+            .setTitle("HAProxy Language Support on GitHub")
+            .setItemChosenCallback { CHOICES[it]?.let(BrowserUtil::browse) }
+            .createPopup()
+            .showInFocusCenter()
+    }
+
+    companion object {
+        val CHOICES: Map<String, String> = linkedMapOf(
+            "Star on GitHub" to HaproxyLinks.REPOSITORY,
+            "Report an issue" to HaproxyLinks.NEW_ISSUE,
+            "Ask a question in Discussions" to HaproxyLinks.DISCUSSIONS,
+        )
     }
 }
