@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] - 2026-12-13
+
+### Changed
+
+- Bundled HAProxy Config language server 0.13.0.
+- The Plugin Verifier checks the stable IntelliJ IDEA 2026.3.1 (263.8311.190) instead of a 2026.3.1 preview build.
+
+### Fixed
+
+- Configs split across files (`haproxy -f /etc/haproxy/conf.d/`) are validated together: `from`, `use_backend`,
+  `default_backend` and cache references resolve against the other `*.cfg` files of the project, so a `conf.d` layout
+  no longer shows false "not defined in this file" warnings or "never referenced" information.
+- Backends used through `table` (`track-sc0 … table st`), `server … track`, sample fetches (`sc_*`, `src_*`,
+  `table_*`, `nbsrv`, `be_conn`, `queue`, `connslots`, `srv_is_up`), `stats scope`, a dynamic `use_backend %[…]` or
+  the `use-backend` of an SPOE agent config are no longer reported as never referenced.
+
 ## [0.8.0] - 2026-12-11
 
 ### Added
