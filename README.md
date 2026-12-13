@@ -4,9 +4,14 @@
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/35273?label=Downloads)](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support)
 [![Build](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/build.yml/badge.svg)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/JuanTorchia/gmm-haproxy-jetbrains?style=social)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains)
 
 **Version-aware HAProxy configuration support for IntelliJ IDEA, PyCharm and other JetBrains IDEs.**
 Catch config mistakes while editing instead of when HAProxy refuses to reload.
+
+[Install from JetBrains Marketplace](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support) ·
+[Star on GitHub](https://github.com/JuanTorchia/gmm-haproxy-jetbrains) ·
+[Report an issue](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/issues/new/choose)
 
 The plugin runs the same language server as the
 [HAProxy Config extension for VS Code](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-haproxy-vscode)
@@ -75,6 +80,23 @@ The commented files in [`examples/`](examples/) are opened and asserted by CI th
 | Certificate parsing and expiry checks | [`certificate-checks.cfg`](examples/certificate-checks.cfg) |
 | Kubernetes Ingress annotations | [`kubernetes-ingress.yaml`](examples/kubernetes-ingress.yaml) |
 
+## How it compares
+
+There are other HAProxy plugins on JetBrains Marketplace, and two of them are full language plugins. This table
+summarizes what each Marketplace listing says, as of December 2026. Pick the one that fits how you work.
+
+| Plugin | What it covers | Needs | License | Latest release |
+|---|---|---|---|---|
+| **HAProxy Language Support** (this plugin) | Validation against HAProxy 2.4–3.5, routing lint, Mozilla TLS profile lint, certificate hover and expiry checks for `crt`/`ca-file`, HAProxy Kubernetes Ingress annotations, completion, hover, navigation, formatting. Same language server and rules as the VS Code extension. | Node.js (LTS) | MIT, open source | 0.10.0, 2026-12-13 |
+| [HAProxy Config](https://plugins.jetbrains.com/plugin/34975-haproxy-config) (klardaten) | Native language support built from the HAProxy 2.6–3.5 manuals: highlighting, context-aware completion of actions, fetches and converters, navigation and rename for backends, ACLs, servers and more, inspections, target version check, quick documentation, formatting. Actively maintained. | No extra runtime listed | Proprietary EULA, free | 1.0.4, 2026-12-07 |
+| [HAProxy Toolkit](https://plugins.jetbrains.com/plugin/35928-haproxy-toolkit) | Native language support: rule order, unitless and missing timeouts, undefined or unused ACLs and backends, removed directives with quick fixes, target version check (2.4–3.4), completion for 560 fetches and 170 converters, a gutter icon listing the rules that route to each backend, live templates. | Nothing besides the plugin | Proprietary, free | 1.1.0, 2026-11-09 |
+| [HAProxy Config Security Linter](https://plugins.jetbrains.com/plugin/36133-haproxy-config-security-linter) | Eight offline security rules: backend certificate verification off, TLS below 1.2, weak ciphers, stats without auth, insecure fork/setuid, weak DH parameters, admin socket over TCP, cleartext passwords. | Nothing besides the plugin | Proprietary, free | 1.0.0, 2026-11-14 |
+| [HAProxy Syntax Highlighting](https://plugins.jetbrains.com/plugin/32122-haproxy-syntax-highlighting) | Syntax highlighting with configurable colors for `.haproxy`, `haproxy.cfg` and `haproxy.conf`. | Nothing besides the plugin | MIT, [open source](https://github.com/Celtech/haproxy-jetbrains-syntax) | 1.1.0, 2026-06-11 |
+
+Where this plugin is different: it shares one rule set with the VS Code and Open VSX extension, reads the
+certificates your config references, and covers HAProxy Kubernetes Ingress manifests. The trade-off is that it
+needs Node.js; the others run inside the IDE alone.
+
 ## Requirements
 
 - A JetBrains IDE based on 2026.1.4 or later that includes the platform LSP support. JetBrains documents it
@@ -130,6 +152,10 @@ Changes restart the language server in every open project.
 
 - **Select HAProxy Version…** sets the version for the current project and restarts the server.
 - **Restart HAProxy Language Server**, for example after installing Node.js.
+
+*Help | HAProxy Language Support: Star on GitHub / Report Issue* opens the repository, a new issue or Discussions.
+After a couple of weeks of regular use, the plugin may ask once (twice at most) for a Marketplace rating or a
+GitHub star; *Don't ask again* turns that off for good.
 
 ![Settings](screenshots/04-settings.png)
 
