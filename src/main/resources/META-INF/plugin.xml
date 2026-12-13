@@ -67,6 +67,16 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.9.0</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.13.0: configs split across files
+          (<code>haproxy -f conf.d/</code>) are validated together, so <code>from</code>, <code>use_backend</code>
+          and <code>default_backend</code> resolve against the other <code>*.cfg</code> files of the project instead
+          of showing false "not defined in this file" warnings.</li>
+      <li>Backends used through <code>table</code>, <code>server … track</code>, sample fetches such as
+          <code>sc_http_req_rate(0,st)</code> or <code>nbsrv()</code>, a dynamic <code>use_backend %[…]</code> or an
+          SPOE agent config are no longer reported as never referenced.</li>
+    </ul>
     <b>0.8.0</b>
     <ul>
       <li><i>Open in CertView</i> above <code>crt</code> and <code>ca-file</code> references, and in certificate
