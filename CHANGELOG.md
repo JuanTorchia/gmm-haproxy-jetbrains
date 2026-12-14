@@ -2,7 +2,11 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.10.1] - 2026-12-14
+
+### Changed
+
+- Bundled HAProxy Config language server 0.14.1.
 
 ### Fixed
 
