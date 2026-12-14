@@ -50,6 +50,9 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - **Navigation** for backends: go to definition, find usages, highlight usages and rename.
 - **Reformat Code** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>) with the language server's formatter: one
   indent level (from the IDE's indent setting) inside sections, at most one blank line in a row.
+  A backslash protects a trailing space or tab. In `log-format foo\#bar` the hash is part of the value.
+  Adjacent fragments such as `"one "'two'` form one argument, as in the
+  [HAProxy quoting examples](https://docs.haproxy.org/3.5/configuration.html#2.2).
 - **Structure view, breadcrumbs and folding** by section.
 - **HAProxy Enterprise** `dynamic-update` sections and their `update` directive.
 - **Syntax highlighting** for sections, directives, ACLs, addresses, ports and timeouts.

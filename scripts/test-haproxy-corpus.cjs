@@ -1,3 +1,4 @@
+const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -175,6 +176,51 @@ function openDocument(client, document) {
   });
 }
 
+async function checkQuoting(client) {
+  // HAProxy 3.5 §2.2. The outline exposes two parsed server arguments, so use
+  // the same words as synthetic names to check their decoded values over LSP.
+  const words = [
+    '%{+Q}o\\ %t\\ %s\\ %{-Q}r',
+    '"%{+Q}o %t %s %{-Q}r"',
+    "'%{+Q}o %t %s %{-Q}r'",
+    '"%{+Q}o %t"\' %s %{-Q}r\'',
+    '"%{+Q}o %t"\' %s\'\\ %{-Q}r',
+  ];
+  const lines = [
+    'frontend f', '    default_backend b', '    log-format foo\\#bar', 'backend b',
+    '    mode http', '    log-format end\\ ',
+    '    server plain 127.0.0.1:80 # comment\\',
+    '    server slash\\\\ 127.0.0.1:80#comment',
+    ...words.map((word) => '    log-format ' + word),
+    ...words.map((word) => '    server ' + word + ' 127.0.0.1:80'),
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'quoting.cfg')).href;
+  const textDocument = { uri };
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const definition = await client.request(3, 'textDocument/definition', {
+    textDocument, position: { line: 1, character: 20 },
+  });
+  assert.deepEqual(definition, {
+    uri, range: { start: { line: 3, character: 8 }, end: { line: 3, character: 9 } },
+  });
+  const references = await client.request(6, 'textDocument/references', {
+    textDocument, position: definition.range.start, context: { includeDeclaration: false },
+  });
+  assert.deepEqual(references, [{
+    uri, range: { start: { line: 1, character: 20 }, end: { line: 1, character: 21 } },
+  }]);
+  const symbols = await client.request(4, 'textDocument/documentSymbol', { textDocument });
+  assert.deepEqual(symbols.map((symbol) => symbol.name), ['frontend f', 'backend b']);
+  assert.deepEqual(symbols[1].children.map(({ name, detail }) => [name, detail]),
+    ['plain', 'slash\\', ...words.map(() => '%{+Q}o %t %s %{-Q}r')]
+      .map((name) => ['server ' + name, '127.0.0.1:80']));
+  const edits = await client.request(5, 'textDocument/formatting', {
+    textDocument, options: { tabSize: 4, insertSpaces: true },
+  });
+  assert.equal(edits[0]?.newText, lines.join('\n') + '\n');
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
@@ -193,6 +239,8 @@ async function main() {
       throw new Error(`Language server startup took ${startupElapsed.toFixed(1)} ms (budget ${STARTUP_BUDGET_MS} ms)`);
     }
     client.send({ method: 'initialized', params: {} });
+
+    await withTimeout(checkQuoting(client), 5_000, 'Quoting and navigation checks timed out');
 
     const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
     examples.forEach((example) => openDocument(client, example));
