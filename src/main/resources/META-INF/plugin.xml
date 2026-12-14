@@ -70,6 +70,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.1</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.14.1. Escaped hashes and literal backslashes
+          no longer hide the following backend from navigation.
+          Adjacent quoted and unquoted fragments form one argument.</li>
+      <li>Reformat Code preserves escaped trailing spaces and tabs.</li>
+    </ul>
     <b>0.10.0</b>
     <ul>
       <li><i>Help | HAProxy Language Support: Star on GitHub / Report Issue</i> opens the GitHub repository,

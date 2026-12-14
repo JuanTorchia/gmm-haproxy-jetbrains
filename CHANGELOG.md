@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-14
+
+### Changed
+
+- Bundled HAProxy Config language server 0.14.1.
+
+### Fixed
+
+- Go to Definition and Structure view keep the backend after a `log-format` containing an escaped hash
+  or literal backslash. Adjacent quoted and unquoted fragments now form a single argument.
+- Reformat Code preserves escaped trailing spaces and tabs.
+
 ## [0.10.0] - 2026-12-13
 
 ### Added
