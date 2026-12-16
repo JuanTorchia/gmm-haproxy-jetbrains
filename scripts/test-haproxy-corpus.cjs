@@ -221,6 +221,43 @@ async function checkQuoting(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkDynamicTargets(client) {
+  const lines = [
+    'defaults',
+    '    mode http',
+    '    timeout connect 5s',
+    '    timeout client 30s',
+    '    timeout server 30s',
+    'frontend fe',
+    '    bind :8080',
+    '    use_backend %[var(txn.be)]',
+    '    use_backend be_%[req.hdr(host),lower] if { path_beg /x }',
+    '    use_backend "be_%[req.hdr(host),lower]" if { path_beg /y }',
+    '    use_backend bk_%[str(app)]_v2 if { path_beg /z }',
+    '    use_backend be_"${APP_ENV}" if { path_beg /e }',
+    '    use_backend be_typo if { path_beg /missing }',
+    '    default_backend be_app',
+    'backend be_app',
+    '    use-server srv_%[var(txn.slot)] if { path_beg /s }',
+    '    use-server srv_"${SLOT}" if { path_beg /t }',
+    '    server s1 127.0.0.1:8080',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'dynamic-targets.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const diagnostics = await pending;
+  const refDiags = diagnostics.filter((d) => d.message.includes('is referenced by'));
+  assert.equal(refDiags.length, 1, `Expected only be_typo warning, got: ${JSON.stringify(refDiags)}`);
+  assert.ok(refDiags[0].message.includes("'be_typo'"), `Unexpected diagnostic: ${refDiags[0].message}`);
+  assert.equal(diagnostics.filter((d) => d.message.includes('is never referenced')).length, 0);
+  const rename = await client.request(7, 'textDocument/rename', {
+    textDocument, position: { line: 8, character: 20 }, newName: 'x',
+  });
+  assert.equal(rename, null);
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
@@ -241,6 +278,7 @@ async function main() {
     client.send({ method: 'initialized', params: {} });
 
     await withTimeout(checkQuoting(client), 5_000, 'Quoting and navigation checks timed out');
+    await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
 
     const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
     examples.forEach((example) => openDocument(client, example));
