@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.2] - 2026-12-16
+
+### Changed
+
+- Bundled HAProxy Config language server 0.14.2.
+
+### Fixed
+
+- Prefixed and mixed-quote dynamic backend and server names (such as `use_backend be_%[req.hdr(host),lower]`,
+  `use_backend be_"${APP_ENV}"`, `default_backend be_"${APP_ENV}"`, and `use-server srv_%[var(txn.slot)]`) no
+  longer trigger false undefined-reference diagnostics or offer invalid renames.
+- Dynamic `table` and cross-backend `track` targets no longer cause defined backends to be reported as never
+  referenced.
+
 ## [0.10.1] - 2026-12-14
 
 ### Changed

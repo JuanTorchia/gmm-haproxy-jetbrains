@@ -70,6 +70,16 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.2</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.14.2. Prefixed and mixed-quote dynamic backend and
+          server names (such as <code>use_backend be_%[req.hdr(host),lower]</code>,
+          <code>use_backend be_"${APP_ENV}"</code>, <code>default_backend be_"${APP_ENV}"</code>, and
+          <code>use-server srv_%[var(txn.slot)]</code>) no longer trigger false undefined-reference
+          diagnostics or offer invalid renames.</li>
+      <li>Dynamic <code>table</code> and cross-backend <code>track</code> targets no longer cause defined
+          backends to be reported as never referenced.</li>
+    </ul>
     <b>0.10.1</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.14.1. Escaped hashes and literal backslashes
