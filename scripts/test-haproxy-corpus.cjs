@@ -258,6 +258,35 @@ async function checkDynamicTargets(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkImplicitDefaultsAndTraces(client) {
+  const lines = [
+    'global',
+    '    log stdout format raw local0',
+    'traces',
+    '    trace h1 sink stderr level developer start now',
+    'defaults web',
+    '    mode http',
+    '    timeout connect 5s',
+    '    timeout client 30s',
+    '    timeout server 30s',
+    'frontend fe',
+    '    bind :8080',
+    '    default_backend be_app',
+    'backend be_app',
+    '    server s1 127.0.0.1:8080',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'implicit-defaults.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const diagnostics = await pending;
+  const messages = diagnostics.map((d) => d.message).join('\n');
+  assert.ok(!messages.includes("Defaults profile 'web' is never referenced"), `Unexpected diagnostic:\n${messages}`);
+  assert.equal(diagnostics.filter((d) => d.range.start.line === 3).length, 0,
+    `Unexpected trace diagnostic:\n${messages}`);
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
@@ -279,6 +308,7 @@ async function main() {
 
     await withTimeout(checkQuoting(client), 5_000, 'Quoting and navigation checks timed out');
     await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
+    await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
 
     const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
     examples.forEach((example) => openDocument(client, example));
