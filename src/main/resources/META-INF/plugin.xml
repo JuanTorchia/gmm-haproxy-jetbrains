@@ -70,6 +70,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.3</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.15.0. A named <code>defaults</code> section that a following
+          proxy inherits implicitly is no longer reported as never referenced, and using it both through
+          <code>from</code> and implicitly now produces a warning, as HAProxy 2.6+ does at startup.</li>
+      <li><code>trace</code> inside a <code>traces</code> section (HAProxy 3.1+) is no longer marked as
+          deprecated.</li>
+    </ul>
     <b>0.10.2</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.14.2. Prefixed and mixed-quote dynamic backend and

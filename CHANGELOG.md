@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.3] - 2026-12-17
+
+### Changed
+
+- Bundled HAProxy Config language server 0.15.0.
+
+### Added
+
+- Warning when a named `defaults` section is used both through `from` and implicitly in the same file, as HAProxy
+  2.6+ reports at startup.
+
+### Fixed
+
+- A named `defaults` section that a following `frontend`, `backend` or `listen` inherits implicitly is no longer
+  reported as never referenced, including across split configs.
+- `trace` inside a `traces` section (HAProxy 3.1+) is no longer marked as deprecated in diagnostics, hover and
+  completion.
+
 ## [0.10.2] - 2026-12-16
 
 ### Changed
