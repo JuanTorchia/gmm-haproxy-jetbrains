@@ -23,7 +23,7 @@ plugins {
 }
 
 group = "net.gmmhub"
-version = project.findProperty("pluginVersion")?.toString() ?: "0.10.3"
+version = project.findProperty("pluginVersion")?.toString() ?: "0.10.4"
 
 repositories {
     mavenCentral()
