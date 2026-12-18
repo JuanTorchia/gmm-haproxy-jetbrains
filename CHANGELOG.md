@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.4] - 2026-12-18
+
+### Changed
+
+- Bundled HAProxy Config language server 0.15.1.
+
+### Fixed
+
+- A proxy now takes its mode from the `defaults` section it actually inherits: the last one above it (named or
+  not) or the one named with `from`, following `defaults child from base` chains. A config with an HTTP `defaults`
+  and frontend followed by a TCP `defaults` and frontend no longer reports a false "requires HTTP mode" error.
+
 ## [0.10.3] - 2026-12-17
 
 ### Changed

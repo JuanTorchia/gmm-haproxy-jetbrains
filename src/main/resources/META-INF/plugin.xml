@@ -70,6 +70,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.4</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.15.1. A proxy now takes its mode from the <code>defaults</code>
+          section it actually inherits (the last one above it, or the one named with <code>from</code>, following
+          <code>from</code> chains), so mixing HTTP and TCP <code>defaults</code> sections no longer produces false
+          mode errors.</li>
+    </ul>
     <b>0.10.3</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.15.0. A named <code>defaults</code> section that a following
