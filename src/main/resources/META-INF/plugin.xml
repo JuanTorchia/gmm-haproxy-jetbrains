@@ -70,6 +70,15 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.5</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.15.2. Unit-less timeouts of 100 or more (Debian's default
+          <code>timeout client 50000</code>) are no longer flagged; <code>timeout connect 5</code> still is.</li>
+      <li><code>option httpclose</code>, <code>errorloc</code>, <code>tune.ssl.default-dh-param</code> and
+          <code>npn</code> are no longer reported as deprecated; <code>option accept-invalid-http-request</code> and
+          <code>compression direction</code> carry the deprecation the HAProxy manual documents.</li>
+      <li><code># region</code> / <code># endregion</code> comment pairs fold.</li>
+    </ul>
     <b>0.10.4</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.15.1. A proxy now takes its mode from the <code>defaults</code>

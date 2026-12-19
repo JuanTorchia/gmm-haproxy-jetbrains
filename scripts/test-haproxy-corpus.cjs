@@ -310,6 +310,34 @@ async function checkDefaultsMode(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkTimeoutsDeprecationsAndRegions(client) {
+  const lines = [
+    'global',
+    '    tune.ssl.default-dh-param 2048',
+    '# region defaults',
+    'defaults',
+    '    mode http',
+    '    timeout connect 5000',
+    '    timeout client  50000',
+    '    timeout server  50000',
+    '# endregion',
+    'backend web',
+    '    option httpclose',
+    '    errorloc 503 https://example.com/down',
+    '    server s1 127.0.0.1:8080',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'robustness-0152.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const diagnostics = await pending;
+  const messages = diagnostics.map((d) => d.message).join('\n');
+  assert.ok(!/milliseconds|is deprecated since/.test(messages), `Unexpected timeout or deprecation diagnostic:\n${messages}`);
+  const folds = await client.request(8, 'textDocument/foldingRange', { textDocument });
+  assert.ok(folds.some((f) => f.startLine === 2 && f.endLine === 8 && f.kind === 'region'), 'Region comments did not fold');
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
@@ -333,6 +361,11 @@ async function main() {
     await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
     await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
     await withTimeout(checkDefaultsMode(client), 5_000, 'Defaults mode checks timed out');
+    await withTimeout(
+      checkTimeoutsDeprecationsAndRegions(client),
+      5_000,
+      'Timeout, deprecation and region folding checks timed out',
+    );
 
     const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
     examples.forEach((example) => openDocument(client, example));
