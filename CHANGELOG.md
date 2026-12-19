@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.5] - 2026-12-19
+
+### Changed
+
+- Bundled HAProxy Config language server 0.15.2.
+
+### Fixed
+
+- Unit-less timeouts of 100 or more (such as `timeout client 50000` in Debian's default `haproxy.cfg`) are valid
+  millisecond values and no longer get a warning that suggested `50000s`. Values below 100, such as
+  `timeout connect 5`, still warn and offer both `5s` and `5ms`.
+- `option httpclose`, `errorloc`, `tune.ssl.default-dh-param` and the `npn` server option are no longer reported
+  as deprecated. `option accept-invalid-http-request` / `-response` are deprecated since HAProxy 3.1 with a
+  migration hint, and `compression direction` is deprecated from HAProxy 3.4.
+- `# region` / `# endregion` comment pairs fold, nested pairs included.
+
 ## [0.10.4] - 2026-12-18
 
 ### Changed
