@@ -90,7 +90,7 @@ summarizes what each Marketplace listing says, as of December 2026. Pick the one
 
 | Plugin | What it covers | Needs | License | Latest release |
 |---|---|---|---|---|
-| **HAProxy Language Support** (this plugin) | Validation against HAProxy 2.4–3.5, routing lint, Mozilla TLS profile lint, certificate hover and expiry checks for `crt`/`ca-file`, HAProxy Kubernetes Ingress annotations, completion, hover, navigation, formatting. Same language server and rules as the VS Code extension. | Node.js (LTS) | MIT, open source | 0.10.6, 2026-12-20 |
+| **HAProxy Language Support** (this plugin) | Validation against HAProxy 2.4–3.5, routing lint, Mozilla TLS profile lint, certificate hover and expiry checks for `crt`/`ca-file`, HAProxy Kubernetes Ingress annotations, completion, hover, navigation, formatting. Same language server and rules as the VS Code extension. | Node.js (LTS) | MIT, open source | 0.10.7, 2026-12-20 |
 | [HAProxy Config](https://plugins.jetbrains.com/plugin/34975-haproxy-config) (klardaten) | Native language support built from the HAProxy 2.6–3.5 manuals: highlighting, context-aware completion of actions, fetches and converters, navigation and rename for backends, ACLs, servers and more, inspections, target version check, quick documentation, formatting. Actively maintained. | No extra runtime listed | Proprietary EULA, free | 1.0.4, 2026-12-07 |
 | [HAProxy Toolkit](https://plugins.jetbrains.com/plugin/35928-haproxy-toolkit) | Native language support: rule order, unitless and missing timeouts, undefined or unused ACLs and backends, removed directives with quick fixes, target version check (2.4–3.4), completion for 560 fetches and 170 converters, a gutter icon listing the rules that route to each backend, live templates. | Nothing besides the plugin | Proprietary, free | 1.1.0, 2026-11-09 |
 | [HAProxy Config Security Linter](https://plugins.jetbrains.com/plugin/36133-haproxy-config-security-linter) | Eight offline security rules: backend certificate verification off, TLS below 1.2, weak ciphers, stats without auth, insecure fork/setuid, weak DH parameters, admin socket over TCP, cleartext passwords. | Nothing besides the plugin | Proprietary, free | 1.0.0, 2026-11-14 |
@@ -230,8 +230,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.15.3
-haproxyServerSha256=3523ca8571aca1d54ea1daf4a8750b06c20f4d0c59c882110403b41a9812efc9
+haproxyServerVersion=0.15.4
+haproxyServerSha256=765f60d9e9558a56fe54e4ca5e81abbc58fde5d341d3447578f6516c1462f210
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

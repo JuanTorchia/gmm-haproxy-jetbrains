@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.7] - 2026-12-20
+
+### Changed
+
+- Bundled HAProxy Config language server 0.15.4.
+
+### Fixed
+
+- The language server no longer stops when a config references an ACL or map file below a directory the user cannot
+  read (`acl blocked src -f /etc/haproxy/private/blocked.lst`), or when the project holds configs it can list but not
+  open (a project rooted at `/` or `/etc`). Such files are treated as not found, and diagnostics keep coming.
+
 ## [0.10.6] - 2026-12-20
 
 ### Changed
