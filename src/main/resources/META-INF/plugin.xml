@@ -70,6 +70,12 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.7</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.15.4. The language server no longer stops on ACL or map files
+          below a directory you cannot read (<code>/etc/haproxy/private</code>) or on unreadable configs in the
+          project; they are treated as not found.</li>
+    </ul>
     <b>0.10.6</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.15.3. Keywords HAProxy refuses to load (<code>option forceclose</code>,
