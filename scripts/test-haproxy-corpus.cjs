@@ -338,6 +338,45 @@ async function checkTimeoutsDeprecationsAndRegions(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkRemovedKeywordsAndDataPlaneApi(client) {
+  const lines = [
+    'global',
+    '    nbproc 2',
+    '    tune.stick-counters 6',
+    'frontend fe',
+    '    mode tcp',
+    '    bind :80',
+    '    option httpclose',
+    '    tcp-request content track-sc5 src',
+    'backend be',
+    '    mode http',
+    '    option forceclose',
+    '    bind-process 1',
+    '    http-after-response del-acl(map.lst) %[src]',
+    '    server s1 127.0.0.1:8080',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'robustness-0153.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const diagnostics = await pending;
+  const errors = diagnostics.filter((d) => d.severity === 1).map((d) => `${d.range.start.line}: ${d.message}`);
+  const removed = [
+    [1, "'nbproc' was removed in HAProxy 2.5"],
+    [10, "'option forceclose' was removed in HAProxy 2.5"],
+    [11, "'bind-process' was removed in HAProxy 2.7"],
+  ];
+  removed.forEach(([line, fragment]) => {
+    assert.ok(errors.some((e) => e.startsWith(`${line}: ${fragment}`)), `Missing removal error '${fragment}':\n${errors.join('\n')}`);
+  });
+  assert.equal(errors.length, removed.length, `Unexpected errors:\n${errors.join('\n')}`);
+  assert.ok(
+    diagnostics.some((d) => d.severity === 2 && d.range.start.line === 6 && /ignored in TCP mode/.test(d.message)),
+    'option httpclose in a TCP frontend should be a warning',
+  );
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function main() {
   if (!fs.existsSync(SERVER)) throw new Error(`Bundled language server not found: ${SERVER}`);
   const entries = readEntries();
@@ -365,6 +404,11 @@ async function main() {
       checkTimeoutsDeprecationsAndRegions(client),
       5_000,
       'Timeout, deprecation and region folding checks timed out',
+    );
+    await withTimeout(
+      checkRemovedKeywordsAndDataPlaneApi(client),
+      5_000,
+      'Removed keyword and Data Plane API checks timed out',
     );
 
     const examplePending = examples.map((example) => client.waitForDiagnostics(example.uri));
