@@ -70,6 +70,17 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>0.10.6</b>
+    <ul>
+      <li>Bundles HAProxy Config language server 0.15.3. Keywords HAProxy refuses to load (<code>option forceclose</code>,
+          <code>nbproc</code>, <code>tune.chksize</code>, <code>bind-process</code>, <code>monitor-net</code>,
+          <code>block</code>, <code>redispatch</code>, ...) are errors naming the release that removed them and the
+          replacement.</li>
+      <li>Fewer false errors on generated configs (HAProxy Data Plane API): the 3.5 <code>loggers</code> section,
+          <code>track-sc3</code> and above with <code>tune.stick-counters</code>, and
+          <code>http-after-response del-acl</code> are accepted; an HTTP <code>option</code> in a TCP section is a
+          warning.</li>
+    </ul>
     <b>0.10.5</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.15.2. Unit-less timeouts of 100 or more (Debian's default

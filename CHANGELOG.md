@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.10.6] - 2026-12-20
+
+### Changed
+
+- Bundled HAProxy Config language server 0.15.3.
+
+### Fixed
+
+- Keywords HAProxy refuses to load are errors that name the release that removed them and what to use instead:
+  `option forceclose`, `option http-tunnel`, `option http_proxy`, `nbproc` and `tune.chksize` (2.5), `bind-process`
+  (2.7), `monitor-net` (2.3), the proxy-level `grace` (2.5) and the rest of HAProxy's removed-keyword list (`block`,
+  `redispatch`, `reqallow`, `rspdeny`, `appsession`, ...). They used to be only "deprecated" warnings or a bare
+  "Unknown directive".
+- The `loggers` section of HAProxy 3.5 is recognized.
+- `track-sc3` and higher are accepted when `tune.stick-counters` allocates them; a counter above that limit is an
+  error that names the setting to raise.
+- `http-after-response del-acl` is accepted from HAProxy 2.8.
+- An HTTP-only `option` such as `option httpclose` in a TCP section is a warning instead of an error: HAProxy ignores
+  it and loads the config.
+
 ## [0.10.5] - 2026-12-19
 
 ### Changed
