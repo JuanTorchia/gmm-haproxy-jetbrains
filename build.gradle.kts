@@ -23,7 +23,22 @@ plugins {
 }
 
 group = "net.gmmhub"
-version = project.findProperty("pluginVersion")?.toString() ?: "0.10.7"
+val pluginVersion = project.findProperty("pluginVersion")?.toString() ?: "0.10.7"
+val marketplaceChannel = project.findProperty("pluginChannel")?.toString() ?: "default"
+val stableVersionPattern = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$")
+val eapVersionPattern = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-eap\\.([1-9][0-9]*)$")
+
+when (marketplaceChannel) {
+    "default" -> require(stableVersionPattern.matches(pluginVersion)) {
+        "The default Marketplace channel requires a stable X.Y.Z version. Got: $pluginVersion"
+    }
+    "eap" -> require(eapVersionPattern.matches(pluginVersion)) {
+        "The eap Marketplace channel requires an X.Y.Z-eap.N version with N >= 1. Got: $pluginVersion"
+    }
+    else -> error("Unsupported Marketplace channel: $marketplaceChannel")
+}
+
+version = pluginVersion
 
 repositories {
     mavenCentral()
@@ -212,6 +227,7 @@ intellijPlatform {
 
     publishing {
         token = System.getenv("PUBLISH_TOKEN")
+        channels = listOf(marketplaceChannel)
     }
 }
 
