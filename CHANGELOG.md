@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- Bundled HAProxy Config language server release 0.15.5. Its server, grammar and language configuration are
+  unchanged from 0.15.4; the upstream release fixes VS Code Workspace Trust metadata.
+
 ## [0.10.7] - 2026-12-20
 
 ### Changed

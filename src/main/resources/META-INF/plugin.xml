@@ -70,6 +70,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <b>Next release</b>
+    <ul>
+      <li>Bundles HAProxy Config language server release 0.15.5. Its server, grammar and language configuration are
+          unchanged from 0.15.4; the upstream release fixes VS Code Workspace Trust metadata.</li>
+    </ul>
     <b>0.10.7</b>
     <ul>
       <li>Bundles HAProxy Config language server 0.15.4. The language server no longer stops on ACL or map files
