@@ -188,9 +188,15 @@ replace YAML highlighting or formatting and ignores unrelated manifests.
 | Channel | Install or learn more |
 |---|---|
 | JetBrains Marketplace | [Install HAProxy Language Support](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support) from *Settings | Plugins | Marketplace*. |
+| Early Access (`eap`) | In *Settings | Plugins*, open the gear menu, choose *Manage Plugin Repositories*, and add `https://plugins.jetbrains.com/plugins/eap/35273`. |
 | GitHub release | [Download the signed ZIP](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases) and choose *Install Plugin from Disk*. |
 | GMM Hub | [Product page, setup guide and support](https://gmmhub.net/products/haproxy-jetbrains) |
 | VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-haproxy-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-haproxy-vscode) |
+
+Early Access builds let you opt in to improvements between stable Monday releases. They pass the repository build,
+tests and Plugin Verifier matrix, but may contain unfinished changes. Remove the custom repository to stop receiving
+future EAP updates. To return immediately to an older stable version, uninstall the EAP build and reinstall the plugin
+from the normal Marketplace repository.
 
 ## FAQ and troubleshooting
 
@@ -252,6 +258,29 @@ three files into the plugin. To move to a new release:
    signs and publishes that version, then attaches the ZIP to the release. It runs in the
    `jetbrains-marketplace` environment, which needs the `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and
    `PRIVATE_KEY_PASSWORD` secrets.
+
+Stable releases remain on the Monday cadence and accept only `vX.Y.Z` tags. For an improvement already merged to
+`main`, test the next EAP version without publishing or loading Marketplace secrets:
+
+```bash
+git fetch origin main --tags
+commit_sha="$(git rev-parse origin/main)"
+gh workflow run jetbrains-marketplace-eap.yml --ref main \
+  -f version=0.10.8-eap.1 \
+  -f commit_sha="$commit_sha"
+```
+
+Review the completed run and retained ZIP. To publish that exact source to JetBrains Marketplace's official `eap`
+channel, create and push an annotated tag; the tag-triggered run repeats validation before requesting approval from
+the protected `jetbrains-marketplace` environment:
+
+```bash
+git tag -a v0.10.8-eap.1 "$commit_sha" -m "HAProxy Language Support 0.10.8 EAP 1"
+git push origin v0.10.8-eap.1
+```
+
+Do not create a GitHub Release for an EAP tag. The EAP base (`0.10.8` above) must be newer than the latest stable
+tag, and only the `.N` counter is incremented for another candidate for the same intended stable release.
 
 ## License
 
