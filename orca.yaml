@@ -1,0 +1,29 @@
+scripts:
+  setup: |
+    chmod +x gradlew
+    ./gradlew --version --no-daemon
+  archive: |
+    rm -rf build out .gradle .intellijPlatform .kotlin .cache
+
+commands:
+  - name: Test
+    command: ./gradlew test
+    description: Run unit and IntelliJ Platform tests
+  - name: Corpus Test
+    command: ./gradlew corpusTest
+    description: Run the bundled language server against the pinned HAProxy corpus
+  - name: Docs Check
+    command: ./gradlew docsCheck
+    description: Verify the generated README settings table is up to date
+  - name: Build
+    command: ./gradlew build buildPlugin
+    description: Build, test, and package the JetBrains plugin ZIP
+  - name: Verify Plugin
+    command: ./gradlew verifyPlugin
+    description: Run IntelliJ Plugin Verifier against supported IDE versions
+  - name: Run IDE
+    command: ./gradlew runIde
+    description: Launch IntelliJ IDEA sandbox with the demo project
+  - name: Run PyCharm
+    command: ./gradlew runPyCharm
+    description: Launch PyCharm sandbox with the demo project
