@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ### Changed
 
+- The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
+  EAP window, reset and emergency rules, and the repository evidence required before promotion.
 - Bundled HAProxy Config language server release 0.15.5. Its server, grammar and language configuration are
   unchanged from 0.15.4; the upstream release fixes VS Code Workspace Trust metadata.
 

@@ -3,6 +3,8 @@
 [![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/35273?label=JetBrains%20Marketplace&logo=jetbrains)](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/35273?label=Downloads)](https://plugins.jetbrains.com/plugin/35273-haproxy-language-support)
 [![Build](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/build.yml/badge.svg)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/build.yml)
+[![CodeQL](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/codeql.yml/badge.svg)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/codeql.yml)
+[![Bundled server drift](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/server-pin-check.yml/badge.svg)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/actions/workflows/server-pin-check.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/JuanTorchia/gmm-haproxy-jetbrains?style=social)](https://github.com/JuanTorchia/gmm-haproxy-jetbrains)
 
@@ -20,6 +22,25 @@ documentation are identical in both editors.
 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of
 [GMM Software Solutions](https://gmmhub.net/). Guide: [gmmhub.net/haproxy-config-check](https://gmmhub.net/haproxy-config-check).
+
+## Quality evidence and release cadence
+
+Changes accumulate on [`main`](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/commits/main) and stay under
+[Unreleased](CHANGELOG.md#unreleased) until promotion. Pull requests run the [Build](.github/workflows/build.yml)
+workflow, which builds and tests the plugin on Linux, runs Plugin Verifier, scans the resolved Maven inventory,
+and smoke-tests Windows and macOS. [CodeQL](.github/workflows/codeql.yml) is a separate required check, and the
+[bundled server drift](.github/workflows/server-pin-check.yml) workflow compares the pinned language server with
+the latest Open VSX release.
+
+Stable releases are limited to one per week, on Monday. The exact candidate from `main` must remain available in
+the opt-in JetBrains Marketplace `eap` channel for at least 72 continuous hours with the same functional code,
+green required checks, a current drift check, and no known regression. Selecting a later candidate restarts the
+window. Only remediation for a disclosed CVE or a critical crash may bypass the cadence or shorten the window.
+
+The [release policy](docs/RELEASE_POLICY.md) defines the evidence and supported commands. See [Install](#install)
+to opt into EAP, the [release history](https://github.com/JuanTorchia/gmm-haproxy-jetbrains/releases),
+[CONTRIBUTING](CONTRIBUTING.md), [dependency health](docs/DEPENDENCY_HEALTH.md), and the
+[private vulnerability reporting policy](SECURITY.md).
 
 ## Features
 
@@ -193,10 +214,10 @@ replace YAML highlighting or formatting and ignores unrelated manifests.
 | GMM Hub | [Product page, setup guide and support](https://gmmhub.net/products/haproxy-jetbrains) |
 | VS Code | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-haproxy-vscode) or [Open VSX](https://open-vsx.org/extension/gmm/gmm-haproxy-vscode) |
 
-Early Access builds let you opt in to improvements between stable Monday releases. They pass the repository build,
-tests and Plugin Verifier matrix, but may contain unfinished changes. Remove the custom repository to stop receiving
-future EAP updates. To return immediately to an older stable version, uninstall the EAP build and reinstall the plugin
-from the normal Marketplace repository.
+Early Access builds are opt-in candidates for improvements that benefit from testing before stable promotion. They
+run the repository build, tests and Plugin Verifier matrix, but may contain unfinished changes. Remove the custom
+repository to stop receiving future EAP updates. To return immediately to an older stable version, uninstall the EAP
+build and reinstall the plugin from the normal Marketplace repository.
 
 ## FAQ and troubleshooting
 
@@ -253,11 +274,11 @@ three files into the plugin. To move to a new release:
 
 ### Release
 
+Follow [the release policy](docs/RELEASE_POLICY.md) before creating any tag or publishing either channel.
+
 1. Update `<change-notes>` in `src/main/resources/META-INF/plugin.xml`.
-2. Create a GitHub release with a `vX.Y.Z` tag. The `JetBrains Marketplace Release` workflow builds, verifies,
-   signs and publishes that version, then attaches the ZIP to the release. It runs in the
-   `jetbrains-marketplace` environment, which needs the `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY` and
-   `PRIVATE_KEY_PASSWORD` secrets.
+2. Create a GitHub release with a `vX.Y.Z` tag. The `JetBrains Marketplace Release` workflow builds, verifies and
+   publishes that version, then attaches the ZIP to the release. It runs in the `jetbrains-marketplace` environment.
 
 Stable releases remain on the Monday cadence and accept only `vX.Y.Z` tags. For an improvement already merged to
 `main`, test the next EAP version without publishing or loading Marketplace secrets:
