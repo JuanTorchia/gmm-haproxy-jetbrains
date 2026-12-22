@@ -8,8 +8,17 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
   EAP window, reset and emergency rules, and the repository evidence required before promotion.
-- Bundled HAProxy Config language server release 0.15.5. Its server, grammar and language configuration are
-  unchanged from 0.15.4; the upstream release fixes VS Code Workspace Trust metadata.
+- Bundled HAProxy Config language server 0.15.6, from the upstream pre-release channel.
+
+### Fixed
+
+- `no log` no longer reports "'log' requires an address or 'global'". A `log` line without a target is still an error.
+- A frontend directive in a `backend`, or a backend directive in a `frontend`, is a warning instead of an error when
+  HAProxy ignores it and loads the config: `option httplog`, `timeout client`, `bind`, `monitor-uri` or `use_backend`
+  in a backend, `balance` in a frontend. `unique-id-header` in a backend is not reported. What HAProxy refuses is
+  still an error: `server` in a frontend, `bind` in `defaults`, and, from HAProxy 3.2 on, on/off options such as
+  `option dontlognull` in a backend.
+- `tcp-request content capture` in a backend is an error, because HAProxy does not load it.
 
 ## [0.10.7] - 2026-12-20
 
