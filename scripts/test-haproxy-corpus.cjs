@@ -287,6 +287,36 @@ async function checkImplicitDefaultsAndTraces(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkIgnoredDirectives(client) {
+  const lines = [
+    'defaults',
+    '    mode http',
+    '    timeout connect 5s',
+    '    timeout client 30s',
+    '    timeout server 30s',
+    'frontend fe',
+    '    bind :8080',
+    '    no log',
+    '    balance roundrobin',
+    '    server s0 127.0.0.1:8080',
+    '    default_backend be_app',
+    'backend be_app',
+    '    no log',
+    '    option httplog',
+    '    timeout client 30s',
+    '    unique-id-header X-Id',
+    '    server s1 127.0.0.1:8080',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'ignored-directives.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const found = (await pending).filter((d) => d.severity <= 2).map((d) => `${d.range.start.line}:${d.severity}`).sort();
+  // Only `server` in a frontend stops HAProxy; the rest is ignored with a warning or accepted.
+  assert.deepEqual(found, ['13:2', '14:2', '8:2', '9:1']);
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function checkDefaultsMode(client) {
   const lines = [
     'defaults',
@@ -399,6 +429,7 @@ async function main() {
     await withTimeout(checkQuoting(client), 5_000, 'Quoting and navigation checks timed out');
     await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
     await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
+    await withTimeout(checkIgnoredDirectives(client), 5_000, 'Ignored directive checks timed out');
     await withTimeout(checkDefaultsMode(client), 5_000, 'Defaults mode checks timed out');
     await withTimeout(
       checkTimeoutsDeprecationsAndRegions(client),

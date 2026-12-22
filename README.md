@@ -257,8 +257,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.15.5
-haproxyServerSha256=a3871b5a4f7d0640eee4640404f6d1aeeebffc930cda83cf7ef2d36ac5bfeecb
+haproxyServerVersion=0.15.6
+haproxyServerSha256=bb564fcd2726e643707912745f7d79516095bc30f5e43552cfe193449e2f7433
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

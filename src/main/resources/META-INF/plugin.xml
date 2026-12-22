@@ -72,8 +72,9 @@
     <change-notes><![CDATA[
     <b>Next release</b>
     <ul>
-      <li>Bundles HAProxy Config language server release 0.15.5. Its server, grammar and language configuration are
-          unchanged from 0.15.4; the upstream release fixes VS Code Workspace Trust metadata.</li>
+      <li>Bundles HAProxy Config language server 0.15.6. <code>no log</code> is no longer an error, and directives
+          HAProxy ignores because they belong to the other proxy type (<code>option httplog</code> in a backend,
+          <code>balance</code> in a frontend) are warnings. What HAProxy refuses is still an error.</li>
     </ul>
     <b>0.10.7</b>
     <ul>
