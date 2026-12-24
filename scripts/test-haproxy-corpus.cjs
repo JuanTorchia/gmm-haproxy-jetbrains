@@ -317,6 +317,41 @@ async function checkIgnoredDirectives(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkRename(client) {
+  const files = {
+    'rename/fe.cfg': [
+      'frontend fe',
+      '    bind :8080',
+      '    http-request track-sc0 src table st_abuse',
+      '    http-request deny if { sc_http_req_rate(0,st_abuse) gt 50 }',
+      '    use_backend API if { path_beg /v2 }',
+      '    default_backend api',
+    ],
+    'rename/be.cfg': [
+      'backend api',
+      '    server s1 127.0.0.1:8080',
+      'backend API',
+      '    server s1 127.0.0.1:8081 track api/s1',
+      'backend st_abuse',
+      '    stick-table type ip size 1k store http_req_rate(10s)',
+    ],
+  };
+  const uris = Object.keys(files).map((file) => pathToFileURL(path.join(CACHE, file)).href);
+  Object.values(files).forEach((lines, i) =>
+    openDocument(client, { uri: uris[i], languageId: 'haproxy', text: lines.join('\n') }));
+  const rename = async (id, line, newName) => {
+    const edit = await client.request(id, 'textDocument/rename', {
+      textDocument: { uri: uris[1] }, position: { line, character: 9 }, newName,
+    });
+    return uris.map((uri) => (edit.changes[uri] ?? []).map((e) => `${e.range.start.line}:${e.range.start.character}`));
+  };
+  // References in the other file and `backend/server` follow; `API` is another backend.
+  assert.deepEqual(await rename(8, 0, 'api_v2'), [['5:20'], ['0:8', '3:35']]);
+  assert.deepEqual(await rename(9, 4, 'st_new'), [['2:37', '3:46'], ['4:8']]);
+  await assert.rejects(rename(10, 0, 'API'), /already exists/);
+  uris.forEach((uri) => client.send({ method: 'textDocument/didClose', params: { textDocument: { uri } } }));
+}
+
 async function checkDefaultsMode(client) {
   const lines = [
     'defaults',
@@ -430,6 +465,7 @@ async function main() {
     await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
     await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
     await withTimeout(checkIgnoredDirectives(client), 5_000, 'Ignored directive checks timed out');
+    await withTimeout(checkRename(client), 5_000, 'Rename checks timed out');
     await withTimeout(checkDefaultsMode(client), 5_000, 'Defaults mode checks timed out');
     await withTimeout(
       checkTimeoutsDeprecationsAndRegions(client),

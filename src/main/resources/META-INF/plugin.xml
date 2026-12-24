@@ -34,7 +34,8 @@
           <code>global</code>, <code>defaults</code>, <code>frontend</code>, <code>backend</code>, <code>listen</code>,
           <code>acl</code>, <code>server</code> and more.</li>
       <li>Hover documentation with signature, valid sections and the version that introduced the directive.</li>
-      <li>Go to definition, find usages, highlight usages and rename for backends.</li>
+      <li>Go to definition, find usages and highlight usages for backends, ACLs, servers and other names, and rename
+          across the files of a split config.</li>
       <li>Reformat Code with the language server's formatter: one indent level inside sections,
           at most one blank line in a row.</li>
       <li>Structure view, breadcrumbs and folding by section.</li>
@@ -72,7 +73,10 @@
     <change-notes><![CDATA[
     <b>Next release</b>
     <ul>
-      <li>Bundles HAProxy Config language server 0.15.6. <code>no log</code> is no longer an error, and directives
+      <li>Rename updates every reference to the name (stick tables, <code>track</code>, userlists, resolvers, sample
+          fetches), also in the other <code>*.cfg</code> files of a split config, and tells <code>api</code> from
+          <code>API</code>. It is refused when the result would not load.</li>
+      <li>Bundles HAProxy Config language server 0.15.7. <code>no log</code> is no longer an error, and directives
           HAProxy ignores because they belong to the other proxy type (<code>option httplog</code> in a backend,
           <code>balance</code> in a frontend) are warnings. What HAProxy refuses is still an error.</li>
     </ul>

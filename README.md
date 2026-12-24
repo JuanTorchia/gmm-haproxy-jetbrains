@@ -68,7 +68,11 @@ to opt into EAP, the [release history](https://github.com/JuanTorchia/gmm-haprox
   `backend-ssl`, `listen`, `acl`, `use_backend`, `server`, `httpchk`. Type the name and press <kbd>Tab</kbd>.
 - **Hover documentation** (<kbd>Ctrl</kbd>+<kbd>Q</kbd>) with signature, valid sections and the HAProxy version
   that introduced the directive.
-- **Navigation** for backends: go to definition, find usages, highlight usages and rename.
+- **Navigation** for backends, frontends, ACLs, servers and other named sections: go to definition, find usages and
+  highlight usages.
+- **Rename** (<kbd>Shift</kbd>+<kbd>F6</kbd>) updates the name and everything that refers to it, stick tables, `track`
+  and sample fetches included, across the `*.cfg` files of a split config (`haproxy -f conf.d/`). It is refused when
+  the new name is already taken or invalid, or when a reference could belong to two configs.
 - **Reformat Code** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>) with the language server's formatter: one
   indent level (from the IDE's indent setting) inside sections, at most one blank line in a row.
   A backslash protects a trailing space or tab. In `log-format foo\#bar` the hash is part of the value.
@@ -257,8 +261,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.15.6
-haproxyServerSha256=bb564fcd2726e643707912745f7d79516095bc30f5e43552cfe193449e2f7433
+haproxyServerVersion=0.15.7
+haproxyServerSha256=e859edd740c5521c972a322c592d82513c46e7b5d996ecb9e326997036d7b1d7
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

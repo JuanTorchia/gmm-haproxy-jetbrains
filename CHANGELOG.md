@@ -8,10 +8,14 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
   EAP window, reset and emergency rules, and the repository evidence required before promotion.
-- Bundled HAProxy Config language server 0.15.6, from the upstream pre-release channel.
+- Bundled HAProxy Config language server 0.15.7, from the upstream pre-release channel.
 
 ### Fixed
 
+- Rename no longer leaves a config HAProxy refuses to load. It follows every reference to the name (stick tables,
+  `track <backend>/<server>`, `http_auth()`, `do-resolve()`, `default-server … resolvers`, sample fetches, SPOE agents),
+  edits the other `*.cfg` files of the project that refer to it, and tells `api` from `API`. It is refused when the new
+  name is invalid or already taken, or when a reference could belong to two configs.
 - `no log` no longer reports "'log' requires an address or 'global'". A `log` line without a target is still an error.
 - A frontend directive in a `backend`, or a backend directive in a `frontend`, is a warning instead of an error when
   HAProxy ignores it and loads the config: `option httplog`, `timeout client`, `bind`, `monitor-uri` or `use_backend`
