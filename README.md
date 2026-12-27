@@ -61,8 +61,8 @@ to opt into EAP, the [release history](https://github.com/JuanTorchia/gmm-haprox
   Only files inside the project are read.
 - **CertView**: with the [CertView X.509](https://plugins.jetbrains.com/plugin/30727-x-509-certificate-viewer)
   plugin installed, *Open in CertView* above every `crt` and `ca-file` opens the certificate in its viewer.
-- **Quick fixes** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) for deprecated `option httpclose` / `option forceclose` and
-  TLS findings.
+- **Quick fixes** (<kbd>Alt</kbd>+<kbd>Enter</kbd>) for TLS findings and for removed directives with a direct
+  replacement: `option forceclose` becomes `option httpclose`, `redispatch` and `redisp` become `option redispatch`.
 - **Completion** for directives and `option` variants, filtered by section.
 - **Live templates** (the VS Code snippets): `global`, `defaults`, `frontend`, `frontend-ssl`, `backend`,
   `backend-ssl`, `listen`, `acl`, `use_backend`, `server`, `httpchk`. Type the name and press <kbd>Tab</kbd>.
@@ -75,6 +75,7 @@ to opt into EAP, the [release history](https://github.com/JuanTorchia/gmm-haprox
   the new name is already taken or invalid, or when a reference could belong to two configs.
 - **Reformat Code** (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd>) with the language server's formatter: one
   indent level (from the IDE's indent setting) inside sections, at most one blank line in a row.
+  HAProxy does not continue a line after a trailing `\`, so a directive split that way is an error.
   A backslash protects a trailing space or tab. In `log-format foo\#bar` the hash is part of the value.
   Adjacent fragments such as `"one "'two'` form one argument, as in the
   [HAProxy quoting examples](https://docs.haproxy.org/3.5/configuration.html#2.2).
