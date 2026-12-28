@@ -352,6 +352,44 @@ async function checkRename(client) {
   uris.forEach((uri) => client.send({ method: 'textDocument/didClose', params: { textDocument: { uri } } }));
 }
 
+async function checkQuickFixes(client) {
+  const lines = [
+    'global',
+    '    ssl-default-bind-options ssl-min-ver TLSv1.0',
+    'defaults',
+    '    mode http',
+    '    no option forceclose # legacy',
+    '    redispatch',
+    'frontend fe',
+    '    bind :8443 ssl crt site.pem ssl-max-ver TLSv1.1',
+    '    bind :8444 ssl crt site.pem force-tlsv11',
+    '    bind :8080 \\',
+    '        maxconn 10',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'quick-fixes.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const diagnostics = await pending;
+  const fixAt = async (id, line) => {
+    const onLine = diagnostics.filter((d) => d.range.start.line === line && (d.code === 'tls-weak-protocol' || !d.code));
+    const actions = await client.request(id, 'textDocument/codeAction', {
+      textDocument, range: onLine[0].range, context: { diagnostics: onLine },
+    });
+    return actions.flatMap((a) => a.edit.changes[uri]).map(({ range, newText }) =>
+      lines[line].slice(0, range.start.character) + newText + lines[line].slice(range.end.character));
+  };
+  // The global minimum also reaches the listener limited to TLSv1.1, which would not start.
+  assert.deepEqual(await fixAt(11, 1), []);
+  assert.ok(diagnostics.some((d) => d.range.start.line === 1 && d.message.includes("'ssl-max-ver TLSv1.1' on line 8")));
+  assert.deepEqual(await fixAt(12, 8), ['    bind :8444 ssl crt site.pem ssl-min-ver TLSv1.2']);
+  assert.deepEqual(await fixAt(13, 4), ['    no option httpclose # legacy']);
+  assert.deepEqual(await fixAt(14, 5), ['    option redispatch']);
+  const errors = diagnostics.filter((d) => d.severity === 1 && d.range.start.line >= 9);
+  assert.ok(errors[0]?.range.start.line === 9 && errors[0].message.includes('does not continue a line'), JSON.stringify(errors));
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function checkDefaultsMode(client) {
   const lines = [
     'defaults',
@@ -466,6 +504,7 @@ async function main() {
     await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
     await withTimeout(checkIgnoredDirectives(client), 5_000, 'Ignored directive checks timed out');
     await withTimeout(checkRename(client), 5_000, 'Rename checks timed out');
+    await withTimeout(checkQuickFixes(client), 5_000, 'Quick fix checks timed out');
     await withTimeout(checkDefaultsMode(client), 5_000, 'Defaults mode checks timed out');
     await withTimeout(
       checkTimeoutsDeprecationsAndRegions(client),

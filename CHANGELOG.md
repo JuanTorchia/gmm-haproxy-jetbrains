@@ -8,7 +8,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
   EAP window, reset and emergency rules, and the repository evidence required before promotion.
-- Bundled HAProxy Config language server 0.15.7, from the upstream pre-release channel.
+- Bundled HAProxy Config language server 0.15.9, from the upstream pre-release channel.
 
 ### Fixed
 
@@ -23,6 +23,12 @@ All notable changes to this project are documented here. Versions follow [Semant
   still an error: `server` in a frontend, `bind` in `defaults`, and, from HAProxy 3.2 on, on/off options such as
   `option dontlognull` in a backend.
 - `tcp-request content capture` in a backend is an error, because HAProxy does not load it.
+- A line that ends in `\` is an error, because HAProxy does not continue lines: `bind :443 ssl \` followed by
+  `crt site.pem` does not load. When the backslash is part of a value HAProxy accepts, it is a warning.
+- The TLS protocol quick fixes no longer leave a config HAProxy refuses to start when a lower `ssl-max-ver` applies, nor
+  turn TLS 1.3 back on where `no-tlsv13` disabled it. The message names the option to change first.
+- The quick fix for `option forceclose` appears with the default HAProxy version instead of only with 2.4, and
+  `redispatch` / `redisp` have one too. The plugin page no longer lists a fix for `option httpclose`, which is current.
 
 ## [0.10.7] - 2026-12-20
 
