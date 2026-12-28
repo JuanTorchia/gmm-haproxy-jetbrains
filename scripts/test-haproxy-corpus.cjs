@@ -457,6 +457,9 @@ async function checkRemovedKeywordsAndDataPlaneApi(client) {
     '    bind-process 1',
     '    http-after-response del-acl(map.lst) %[src]',
     '    server s1 127.0.0.1:8080',
+    // Accepted by HAProxy but missing from its manual.
+    'global',
+    '    tune.vars.check-max-size 4096',
   ];
   const uri = pathToFileURL(path.join(CACHE, 'robustness-0153.cfg')).href;
   const textDocument = { uri };
