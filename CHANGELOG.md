@@ -8,7 +8,7 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 - The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
   EAP window, reset and emergency rules, and the repository evidence required before promotion.
-- Bundled HAProxy Config language server 0.15.7, from the upstream pre-release channel.
+- Bundled HAProxy Config language server 0.15.9, from the upstream pre-release channel.
 
 ### Fixed
 

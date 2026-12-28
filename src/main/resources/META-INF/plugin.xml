@@ -77,7 +77,7 @@
       <li>Rename updates every reference to the name (stick tables, <code>track</code>, userlists, resolvers, sample
           fetches), also in the other <code>*.cfg</code> files of a split config, and tells <code>api</code> from
           <code>API</code>. It is refused when the result would not load.</li>
-      <li>Bundles HAProxy Config language server 0.15.7. <code>no log</code> is no longer an error, and directives
+      <li>Bundles HAProxy Config language server 0.15.9. <code>no log</code> is no longer an error, and directives
           HAProxy ignores because they belong to the other proxy type (<code>option httplog</code> in a backend,
           <code>balance</code> in a frontend) are warnings. What HAProxy refuses is still an error.</li>
       <li>A directive split over two lines with a trailing <code>\</code> is an error: HAProxy does not join lines.</li>
