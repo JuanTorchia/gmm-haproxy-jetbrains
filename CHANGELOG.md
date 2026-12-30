@@ -4,11 +4,19 @@ All notable changes to this project are documented here. Versions follow [Semant
 
 ## [Unreleased]
 
+### Added
+
+- Names HAProxy refuses to load are reported. A `frontend` and a `backend` with the same name (`listen` and `defaults`
+  included) are a warning for HAProxy 3.1 and 3.2 and an error from 3.3 on. Repeated backends, frontends or servers and
+  an ambiguous `from` are errors.
+- Conditions that use an ACL the section does not declare are an error, such as `use_backend api if is_api` without
+  `acl is_api`. Predefined ACLs such as `METH_GET` are accepted, and lines inside `.if` blocks are not checked.
+
 ### Changed
 
 - The README and release policy now expose the Monday stable cadence, one-release-per-week limit, 72-hour unchanged
   EAP window, reset and emergency rules, and the repository evidence required before promotion.
-- Bundled HAProxy Config language server 0.15.10, from the upstream pre-release channel.
+- Bundled HAProxy Config language server 0.16.0, from the upstream pre-release channel.
 
 ### Fixed
 

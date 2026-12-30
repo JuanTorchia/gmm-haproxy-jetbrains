@@ -317,6 +317,39 @@ async function checkIgnoredDirectives(client) {
   client.send({ method: 'textDocument/didClose', params: { textDocument } });
 }
 
+async function checkNames(client) {
+  const lines = [
+    'defaults',
+    '    mode http',
+    '    timeout connect 5s',
+    '    timeout client 30s',
+    '    timeout server 30s',
+    'frontend app',
+    '    bind :8080',
+    '    http-request deny if METH_TRACE',
+    '    use_backend api if is_api',
+    '    default_backend app',
+    'backend app',
+    '    server s1 127.0.0.1:8080',
+    '    server s1 127.0.0.1:8081',
+    '.if defined(BLUE)',
+    'backend api',
+    '    server s1 127.0.0.1:8082',
+    '.else',
+    'backend api',
+    '    server s1 127.0.0.1:8083',
+    '.endif',
+  ];
+  const uri = pathToFileURL(path.join(CACHE, 'names.cfg')).href;
+  const textDocument = { uri };
+  const pending = client.waitForDiagnostics(uri);
+  openDocument(client, { uri, languageId: 'haproxy', text: lines.join('\n') });
+  const found = (await pending).filter((d) => d.severity <= 2).map((d) => `${d.range.start.line}:${d.severity}`).sort();
+  // HAProxy 3.2 only warns about the shared name; `is_api` and the second `s1` stop it.
+  assert.deepEqual(found, ['10:2', '12:1', '8:1']);
+  client.send({ method: 'textDocument/didClose', params: { textDocument } });
+}
+
 async function checkRename(client) {
   const files = {
     'rename/fe.cfg': [
@@ -506,6 +539,7 @@ async function main() {
     await withTimeout(checkDynamicTargets(client), 5_000, 'Dynamic target reference checks timed out');
     await withTimeout(checkImplicitDefaultsAndTraces(client), 5_000, 'Implicit defaults and traces checks timed out');
     await withTimeout(checkIgnoredDirectives(client), 5_000, 'Ignored directive checks timed out');
+    await withTimeout(checkNames(client), 5_000, 'Name checks timed out');
     await withTimeout(checkRename(client), 5_000, 'Rename checks timed out');
     await withTimeout(checkQuickFixes(client), 5_000, 'Quick fix checks timed out');
     await withTimeout(checkDefaultsMode(client), 5_000, 'Defaults mode checks timed out');
