@@ -47,6 +47,8 @@ to opt into EAP, the [release history](https://github.com/JuanTorchia/gmm-haprox
 - **Version-aware validation** for HAProxy 2.4 to 3.5: unknown or removed directives, directives in the wrong
   section, missing arguments, out-of-range ports, unitless timeouts, deprecated options and `use_backend`
   targets that do not exist.
+- **Names HAProxy refuses**: a frontend and a backend with the same name (a warning in HAProxy 3.1 and 3.2, an error
+  from 3.3 on), repeated backends or servers, and conditions that use an ACL the section does not declare.
 - **Routing lint**: the config is valid, but it does not route the way it reads.
   - Rules written after ones HAProxy evaluates later (for example `http-request` below `use_backend`).
   - `use_backend` rules that can never match after an unconditional `use_backend`, and the `default_backend`
@@ -262,8 +264,8 @@ Each IDE the verifier downloads takes about 3-4 GB once extracted. To reuse IDEs
 `gradle.properties`:
 
 ```properties
-haproxyServerVersion=0.15.10
-haproxyServerSha256=7b54f32038a735f4a0430f11e626cbffbab67dfaac40845081321236f3f217ce
+haproxyServerVersion=0.16.0
+haproxyServerSha256=7ab0aabe3c00dc1abc838683031d093df72d6be975c78ee3c934c84945826b79
 ```
 
 The build downloads the VSIX once into `build/haproxy-server/`, fails if the checksum differs, and copies the

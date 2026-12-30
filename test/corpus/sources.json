@@ -7,6 +7,7 @@
       "include": "^(dev/sse-latency|examples|tests/conf)/.*\\.cfg$",
       "knownInvalid": [
         "tests/conf/ports.cfg",
+        "tests/conf/test-address-syntax.cfg",
         "tests/conf/test-fwlc.cfg"
       ],
       "limit": 60,
