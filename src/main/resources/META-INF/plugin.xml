@@ -83,6 +83,8 @@
       <li>Bundles HAProxy Config language server 0.16.0. <code>no log</code> is no longer an error, and directives
           HAProxy ignores because they belong to the other proxy type (<code>option httplog</code> in a backend,
           <code>balance</code> in a frontend) are warnings. What HAProxy refuses is still an error.</li>
+      <li>The <code>backend</code> live template sets the health check <code>Host</code> header with
+          <code>http-check send</code>. HAProxy 2.8 and later refuse the form it wrote before.</li>
       <li>A directive split over two lines with a trailing <code>\</code> is an error: HAProxy does not join lines.</li>
       <li>TLS quick fixes are not offered when <code>ssl-max-ver</code> or <code>no-tlsv13</code> conflicts with the new
           minimum, and the fix for <code>option forceclose</code> appears with the default HAProxy version.</li>
