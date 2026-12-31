@@ -38,6 +38,8 @@ All notable changes to this project are documented here. Versions follow [Semant
 - The quick fix for `option forceclose` appears with the default HAProxy version instead of only with 2.4, and
   `redispatch` / `redisp` have one too. The plugin page no longer lists a fix for `option httpclose`, which is current.
 - `tune.vars.check-max-size` in `global` is no longer reported as an unknown directive. HAProxy accepts it since 2.2.
+- The `backend` live template no longer writes `HTTP/1.1\r\nHost:` in `option httpchk`, which HAProxy refuses since 2.8.
+  It sets the `Host` header with `http-check send`.
 
 ## [0.10.7] - 2026-12-20
 

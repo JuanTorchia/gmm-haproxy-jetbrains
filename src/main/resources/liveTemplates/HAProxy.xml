@@ -42,7 +42,7 @@
       <option name="HAPROXY" value="true"/>
     </context>
   </template>
-  <template name="backend" value="backend $NAME$&#10;    mode http&#10;    balance $BALANCE$&#10;    option httpchk $CHECK_METHOD$ $CHECK_PATH$ HTTP/1.1\r\nHost:\ $CHECK_HOST$&#10;    http-check expect status $CHECK_STATUS$&#10;    default-server inter $INTER$ rise $RISE$ fall $FALL$&#10;    server $SERVER$ $ADDRESS$:$PORT$ check&#10;$END$" description="HTTP backend with production-ready health check" toReformat="false" toShortenFQNames="false">
+  <template name="backend" value="backend $NAME$&#10;    mode http&#10;    balance $BALANCE$&#10;    option httpchk $CHECK_METHOD$ $CHECK_PATH$ HTTP/1.1&#10;    http-check send hdr Host $CHECK_HOST$&#10;    http-check expect status $CHECK_STATUS$&#10;    default-server inter $INTER$ rise $RISE$ fall $FALL$&#10;    server $SERVER$ $ADDRESS$:$PORT$ check&#10;$END$" description="HTTP backend with production-ready health check" toReformat="false" toShortenFQNames="false">
     <variable name="NAME" expression="" defaultValue='"backend-name"' alwaysStopAt="true"/>
     <variable name="BALANCE" expression='enum("roundrobin","leastconn","source","random")' defaultValue='"roundrobin"' alwaysStopAt="true"/>
     <variable name="CHECK_METHOD" expression='enum("GET","HEAD")' defaultValue='"GET"' alwaysStopAt="true"/>
