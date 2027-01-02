@@ -101,6 +101,7 @@ Run from the repository root with JDK 21 and Node.js 24:
 
 ```bash
 bash scripts/release/test-validate-channel-version.sh
+./gradlew marketplaceLinksCheck --no-daemon
 node --test scripts/fetch-haproxy-corpus.test.cjs
 ./gradlew build buildPlugin verifyPlugin --no-daemon
 ./gradlew --init-script scripts/security/inventory.init.gradle securityInventory --no-daemon
@@ -109,7 +110,8 @@ python3 -m unittest discover -s scripts/security -p 'test_*.py'
 python3 scripts/security/scan_osv.py
 ```
 
-The Gradle build includes unit and platform tests, the pinned real-world corpus, and generated documentation checks.
+The Gradle build includes unit and platform tests, the pinned real-world corpus, generated documentation checks, and
+decoded UTM validation on the final Marketplace `plugin.xml`. The same link gate runs before `publishPlugin`.
 Plugin Verifier downloads several IDE builds and needs substantial disk space. The security inventory and OSV query
 need network access. CI provides the cross-platform jobs and links each result to the exact commit.
 

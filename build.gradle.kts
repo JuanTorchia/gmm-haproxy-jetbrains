@@ -1,5 +1,6 @@
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.intellij.platform.gradle.tasks.PatchPluginXmlTask
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask
 import java.net.URI
@@ -137,9 +138,42 @@ val docsCheck = tasks.register<Exec>("docsCheck") {
     commandLine("node", layout.projectDirectory.file("scripts/generate-readme-settings.cjs").asFile.absolutePath, "--check")
 }
 
+val marketplaceLinksTest = tasks.register<Exec>("marketplaceLinksTest") {
+    group = "verification"
+    description = "Tests the decoded Marketplace href validation."
+    inputs.files(
+        layout.projectDirectory.file("scripts/release/validate-marketplace-links.cjs"),
+        layout.projectDirectory.file("scripts/release/validate-marketplace-links.test.cjs"),
+    )
+    commandLine(
+        "node",
+        "--test",
+        layout.projectDirectory.file("scripts/release/validate-marketplace-links.test.cjs").asFile.absolutePath,
+    )
+}
+
+val marketplaceLinksCheck = tasks.register<Exec>("marketplaceLinksCheck") {
+    group = "verification"
+    description = "Rejects grave accents in decoded UTM values in the generated Marketplace metadata."
+    val patchPluginXml = tasks.named<PatchPluginXmlTask>("patchPluginXml")
+    val generatedPluginXml = patchPluginXml.flatMap { it.outputFile }
+    dependsOn(patchPluginXml, marketplaceLinksTest)
+    inputs.file(generatedPluginXml)
+    inputs.file(layout.projectDirectory.file("scripts/release/validate-marketplace-links.cjs"))
+    commandLine(
+        "node",
+        layout.projectDirectory.file("scripts/release/validate-marketplace-links.cjs").asFile.absolutePath,
+        generatedPluginXml.get().asFile.absolutePath,
+    )
+}
+
 tasks {
     check {
-        dependsOn(corpusTest, docsCheck)
+        dependsOn(corpusTest, docsCheck, marketplaceLinksCheck)
+    }
+
+    named("publishPlugin") {
+        dependsOn(marketplaceLinksCheck)
     }
 
     withType<JavaCompile>().configureEach {
